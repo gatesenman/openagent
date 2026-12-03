@@ -159,4 +159,8 @@ class OutputValidator:
         expected = type_map.get(expected_type)
         if expected is None:
             return True
+        # bool is a subclass of int in Python; do not accept True/False as
+        # integer or number parameters (tool schemas mean numeric scalars).
+        if expected_type in ("integer", "number") and isinstance(value, bool):
+            return False
         return isinstance(value, expected)

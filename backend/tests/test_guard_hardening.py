@@ -46,6 +46,32 @@ class TestRateLimitRetries(unittest.TestCase):
         self.assertGreaterEqual(stops, 1)
         self.assertEqual(actions[3], GuardAction.STOP_WITH_MESSAGE)
 
+class TestTypeCheck(unittest.TestCase):
+    def test_bool_is_not_accepted_as_integer_or_number(self) -> None:
+        validator = OutputValidator()
+        result = validator.validate_tool_call(
+            "file_read",
+            {"path": True, "start_line": False},
+            {
+                "required": ["path", "start_line"],
+                "properties": {
+                    "path": {"type": "string"},
+                    "start_line": {"type": "integer"},
+                },
+            },
+        )
+        self.assertFalse(result.valid)
+        joined = " ".join(result.errors)
+        self.assertIn("start_line", joined)
+        self.assertIn("integer", joined)
+
+        number_ok = validator._check_type(3.5, "number")
+        number_int = validator._check_type(3, "number")
+        number_bool = validator._check_type(True, "number")
+        self.assertTrue(number_ok)
+        self.assertTrue(number_int)
+        self.assertFalse(number_bool)
+
 
 if __name__ == "__main__":
     unittest.main()
