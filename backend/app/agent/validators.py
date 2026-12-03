@@ -22,15 +22,15 @@ DANGEROUS_COMMANDS = [
     r"DROP\s+TABLE",
     r"TRUNCATE\s+TABLE",
     r"DELETE\s+FROM\s+\w+\s*;?\s*$",  # DELETE without WHERE
-    r"curl\s+.+\|\s*(?:sudo\s+)?bash",
-    r"wget\s+.+\|\s*(?:sudo\s+)?bash",
+    r"curl\s+.+\|\s*(?:sudo\s+)?(?:bash|sh|zsh|dash)",
+    r"wget\s+.+\|\s*(?:sudo\s+)?(?:bash|sh|zsh|dash)",
     r":()\s*\{\s*:\|:&\s*\}\s*;",  # fork bomb
 ]
 
 SENSITIVE_PATTERNS = [
-    r"(?:password|passwd|pwd)\s*[:=]\s*['\"]?\S+",
-    r"(?:api_?key|apikey|secret_?key)\s*[:=]\s*['\"]?\S+",
-    r"(?:token|auth_?token|access_?token)\s*[:=]\s*['\"]?\S+",
+    r"['\"]?(?:password|passwd|pwd)['\"]?\s*[:=]\s*['\"]?\S+",
+    r"['\"]?(?:api_?key|apikey|secret_?key)['\"]?\s*[:=]\s*['\"]?\S+",
+    r"['\"]?(?:token|auth_?token|access_?token)['\"]?\s*[:=]\s*['\"]?\S+",
     r"-----BEGIN\s+(?:RSA\s+)?PRIVATE\s+KEY-----",
 ]
 
@@ -159,4 +159,8 @@ class OutputValidator:
         expected = type_map.get(expected_type)
         if expected is None:
             return True
+        # bool is a subclass of int in Python; do not accept True/False as
+        # integer or number parameters (tool schemas mean numeric scalars).
+        if expected_type in ("integer", "number") and isinstance(value, bool):
+            return False
         return isinstance(value, expected)
