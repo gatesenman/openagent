@@ -28,9 +28,9 @@ DANGEROUS_COMMANDS = [
 ]
 
 SENSITIVE_PATTERNS = [
-    r"(?:password|passwd|pwd)\s*[:=]\s*['\"]?\S+",
-    r"(?:api_?key|apikey|secret_?key)\s*[:=]\s*['\"]?\S+",
-    r"(?:token|auth_?token|access_?token)\s*[:=]\s*['\"]?\S+",
+    r"['\"]?(?:password|passwd|pwd)['\"]?\s*[:=]\s*['\"]?\S+",
+    r"['\"]?(?:api_?key|apikey|secret_?key)['\"]?\s*[:=]\s*['\"]?\S+",
+    r"['\"]?(?:token|auth_?token|access_?token)['\"]?\s*[:=]\s*['\"]?\S+",
     r"-----BEGIN\s+(?:RSA\s+)?PRIVATE\s+KEY-----",
 ]
 

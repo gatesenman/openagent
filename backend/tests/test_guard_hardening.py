@@ -72,6 +72,17 @@ class TestTypeCheck(unittest.TestCase):
         self.assertTrue(number_int)
         self.assertFalse(number_bool)
 
+class TestSensitiveOutput(unittest.TestCase):
+    def test_json_password_and_api_key_detected(self) -> None:
+        validator = OutputValidator()
+        result = validator.check_sensitive_output(
+            '{"password": "s3cret-value", "api_key": "sk-live-abcdef"}'
+        )
+        self.assertTrue(result.valid)
+        self.assertGreaterEqual(len(result.warnings), 1)
+        joined = " ".join(result.warnings).lower()
+        self.assertTrue("password" in joined or "sensitive" in joined or "api" in joined)
+
 
 if __name__ == "__main__":
     unittest.main()
