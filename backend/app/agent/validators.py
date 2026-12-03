@@ -22,8 +22,8 @@ DANGEROUS_COMMANDS = [
     r"DROP\s+TABLE",
     r"TRUNCATE\s+TABLE",
     r"DELETE\s+FROM\s+\w+\s*;?\s*$",  # DELETE without WHERE
-    r"curl\s+.+\|\s*(?:sudo\s+)?bash",
-    r"wget\s+.+\|\s*(?:sudo\s+)?bash",
+    r"curl\s+.+\|\s*(?:sudo\s+)?(?:bash|sh|zsh|dash)",
+    r"wget\s+.+\|\s*(?:sudo\s+)?(?:bash|sh|zsh|dash)",
     r":()\s*\{\s*:\|:&\s*\}\s*;",  # fork bomb
 ]
 
