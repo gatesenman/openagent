@@ -178,10 +178,20 @@ class ToolOutputGuard:
                 )
 
         elif error_class == ErrorClass.RATE_LIMIT:
+            if retry_count < 3:
+                self._retry_counts[call_key] = retry_count + 1
+                return GuardDecision(
+                    action=GuardAction.AUTO_RETRY,
+                    message="Rate limited. Waiting before retry.",
+                    retry_count=retry_count + 1,
+                    max_retries=3,
+                    original_output=result,
+                )
             return GuardDecision(
-                action=GuardAction.AUTO_RETRY,
-                message="Rate limited. Waiting before retry.",
-                retry_count=retry_count + 1,
+                action=GuardAction.STOP_WITH_MESSAGE,
+                message=f"Tool '{tool_name}' rate-limited after 3 retries. Try a different approach.",
+                retry_count=retry_count,
+                max_retries=3,
                 original_output=result,
             )
 

@@ -32,6 +32,20 @@ class TestErrnoClassification(unittest.TestCase):
         refused = guard._classify_error("dial: ECONNREFUSED", 1)
         self.assertEqual(refused, ErrorClass.TRANSIENT_FAILURE)
 
+class TestRateLimitRetries(unittest.TestCase):
+    def test_rate_limit_stops_after_max_retries(self) -> None:
+        guard = ToolOutputGuard()
+        args = {"url": "https://api.example/v1"}
+        actions = []
+        for _ in range(5):
+            decision = guard.check("http_get", args, "HTTP 429 too many requests", 1)
+            actions.append(decision.action)
+        auto = actions.count(GuardAction.AUTO_RETRY)
+        stops = actions.count(GuardAction.STOP_WITH_MESSAGE)
+        self.assertEqual(auto, 3)
+        self.assertGreaterEqual(stops, 1)
+        self.assertEqual(actions[3], GuardAction.STOP_WITH_MESSAGE)
+
 
 if __name__ == "__main__":
     unittest.main()
