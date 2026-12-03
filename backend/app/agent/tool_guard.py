@@ -194,11 +194,12 @@ class ToolOutputGuard:
 
     def _classify_error(self, output: str, exit_code: int) -> ErrorClass:
         """Classify error type from tool output."""
-        output_lower = output.lower()
-
         for error_class, patterns in self.ERROR_PATTERNS.items():
             for pattern in patterns:
-                if re.search(pattern, output_lower):
+                # Search the original text case-insensitively so uppercase
+                # errno tokens (EACCES, ENOENT, ETIMEDOUT, ECONNREFUSED)
+                # still match after the common practice of emitting them in caps.
+                if re.search(pattern, output, re.IGNORECASE):
                     return error_class
 
         if exit_code != 0:
