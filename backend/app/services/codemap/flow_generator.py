@@ -20,11 +20,12 @@ logger = logging.getLogger(__name__)
 @dataclass
 class FlowStep:
     """流程步骤（复刻 Windsurf CodeMap）."""
+
     step_number: int
     title: str
     description: str
     source_file: str
-    source_lines: str      # "10-25"
+    source_lines: str  # "10-25"
     code_snippet: str
     next_steps: list[int] = field(default_factory=list)
 
@@ -66,9 +67,7 @@ class FlowGenerator:
         """
         if llm_client:
             try:
-                return await self._generate_with_llm(
-                    entry_point, repo_path, llm_client, model
-                )
+                return await self._generate_with_llm(entry_point, repo_path, llm_client, model)
             except Exception as e:
                 logger.warning("LLM 流程生成失败，使用静态分析: %s", e)
 
@@ -82,14 +81,16 @@ class FlowGenerator:
         # 查找入口文件
         entry_file = self._find_entry_file(entry_point, root)
         if not entry_file:
-            return [FlowStep(
-                step_number=1,
-                title="入口点",
-                description=f"未找到入口文件: {entry_point}",
-                source_file=entry_point,
-                source_lines="1-1",
-                code_snippet="# Entry point not found",
-            )]
+            return [
+                FlowStep(
+                    step_number=1,
+                    title="入口点",
+                    description=f"未找到入口文件: {entry_point}",
+                    source_file=entry_point,
+                    source_lines="1-1",
+                    code_snippet="# Entry point not found",
+                )
+            ]
 
         try:
             content = entry_file.read_text(encoding="utf-8", errors="ignore")
@@ -113,45 +114,51 @@ class FlowGenerator:
         import_lines = self._find_import_section(lines, language)
         if import_lines:
             start, end = import_lines
-            snippet = "\n".join(lines[start:end + 1])
-            steps.append(FlowStep(
-                step_number=step_num,
-                title="模块导入",
-                description="导入所需的依赖模块",
-                source_file=rel_path,
-                source_lines=f"{start + 1}-{end + 1}",
-                code_snippet=snippet[:500],
-                next_steps=[step_num + 1],
-            ))
+            snippet = "\n".join(lines[start : end + 1])
+            steps.append(
+                FlowStep(
+                    step_number=step_num,
+                    title="模块导入",
+                    description="导入所需的依赖模块",
+                    source_file=rel_path,
+                    source_lines=f"{start + 1}-{end + 1}",
+                    code_snippet=snippet[:500],
+                    next_steps=[step_num + 1],
+                )
+            )
             step_num += 1
 
         # Step 2+: 每个主要符号
         for sym in symbols:
             if sym.kind in ("function", "class"):
-                snippet_lines = lines[sym.start_line - 1:min(sym.end_line, sym.start_line + 10)]
-                steps.append(FlowStep(
-                    step_number=step_num,
-                    title=f"{sym.kind.capitalize()}: {sym.name}",
-                    description=sym.docstring or f"定义 {sym.kind} `{sym.name}`",
-                    source_file=rel_path,
-                    source_lines=f"{sym.start_line}-{sym.end_line}",
-                    code_snippet="\n".join(snippet_lines)[:500],
-                    next_steps=[step_num + 1] if step_num < len(symbols) + 1 else [],
-                ))
+                snippet_lines = lines[sym.start_line - 1 : min(sym.end_line, sym.start_line + 10)]
+                steps.append(
+                    FlowStep(
+                        step_number=step_num,
+                        title=f"{sym.kind.capitalize()}: {sym.name}",
+                        description=sym.docstring or f"定义 {sym.kind} `{sym.name}`",
+                        source_file=rel_path,
+                        source_lines=f"{sym.start_line}-{sym.end_line}",
+                        code_snippet="\n".join(snippet_lines)[:500],
+                        next_steps=[step_num + 1] if step_num < len(symbols) + 1 else [],
+                    )
+                )
                 step_num += 1
 
         # 最后一步：主执行
         main_line = self._find_main_block(lines, language)
         if main_line is not None:
-            snippet = "\n".join(lines[main_line:main_line + 5])
-            steps.append(FlowStep(
-                step_number=step_num,
-                title="主执行入口",
-                description="程序主执行逻辑",
-                source_file=rel_path,
-                source_lines=f"{main_line + 1}-{min(main_line + 5, len(lines))}",
-                code_snippet=snippet[:500],
-            ))
+            snippet = "\n".join(lines[main_line : main_line + 5])
+            steps.append(
+                FlowStep(
+                    step_number=step_num,
+                    title="主执行入口",
+                    description="程序主执行逻辑",
+                    source_file=rel_path,
+                    source_lines=f"{main_line + 1}-{min(main_line + 5, len(lines))}",
+                    code_snippet=snippet[:500],
+                )
+            )
 
         return steps
 
@@ -172,6 +179,7 @@ class FlowGenerator:
         rel_path = str(entry_file.relative_to(root))
 
         import json
+
         prompt = f"""分析以下代码的执行流程，生成编号步骤的流程图。
 
 文件: {rel_path}
@@ -228,7 +236,7 @@ class FlowGenerator:
             current = overview
 
             for i, part in enumerate(parts[:-1]):
-                dir_path = "/".join(parts[:i + 1])
+                dir_path = "/".join(parts[: i + 1])
                 if dir_path not in dir_map:
                     node = {"name": part, "type": "directory", "children": []}
                     current.setdefault("children", []).append(node)
@@ -256,9 +264,15 @@ class FlowGenerator:
 
         # 常见入口
         common_entries = [
-            "main.py", "app.py", "index.js", "index.ts",
-            "src/main.py", "src/app.py", "src/index.ts",
-            "backend/app/main.py", "server.py",
+            "main.py",
+            "app.py",
+            "index.js",
+            "index.ts",
+            "src/main.py",
+            "src/app.py",
+            "src/index.ts",
+            "backend/app/main.py",
+            "server.py",
         ]
 
         for entry in common_entries:

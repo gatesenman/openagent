@@ -228,9 +228,7 @@ class PlaybookManager:
         for playbook in system_playbooks:
             self._playbooks[playbook.id] = playbook
 
-    def list_playbooks(
-        self, scope: str | None = None, category: str | None = None
-    ) -> list[Playbook]:
+    def list_playbooks(self, scope: str | None = None, category: str | None = None) -> list[Playbook]:
         """列出 Playbook."""
         playbooks = list(self._playbooks.values())
         if scope:

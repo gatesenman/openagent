@@ -16,24 +16,25 @@ logger = logging.getLogger(__name__)
 
 
 class ErrorPattern(str, Enum):
-    REPEATED_FAILURE = "repeated_failure"      # 连续相同错误
-    INFINITE_LOOP = "infinite_loop"            # 死循环
-    REGRESSION = "regression"                  # 回归（之前通过的测试现在失败）
-    RESOURCE_EXHAUSTION = "resource_exhaustion" # 资源耗尽
-    STUCK = "stuck"                            # 无进展
+    REPEATED_FAILURE = "repeated_failure"  # 连续相同错误
+    INFINITE_LOOP = "infinite_loop"  # 死循环
+    REGRESSION = "regression"  # 回归（之前通过的测试现在失败）
+    RESOURCE_EXHAUSTION = "resource_exhaustion"  # 资源耗尽
+    STUCK = "stuck"  # 无进展
 
 
 class RecoveryAction(str, Enum):
     SWITCH_STRATEGY = "switch_strategy"  # 切换策略
-    REVERT = "revert"                    # 回退代码
-    CHECKPOINT = "checkpoint"            # 恢复到检查点
-    ESCALATE = "escalate"                # 升级给用户
-    REDUCE_SCOPE = "reduce_scope"        # 缩小范围
+    REVERT = "revert"  # 回退代码
+    CHECKPOINT = "checkpoint"  # 恢复到检查点
+    ESCALATE = "escalate"  # 升级给用户
+    REDUCE_SCOPE = "reduce_scope"  # 缩小范围
 
 
 @dataclass
 class ErrorRecord:
     """错误记录."""
+
     error_type: str
     message: str
     tool_name: str = ""
@@ -44,6 +45,7 @@ class ErrorRecord:
 @dataclass
 class Checkpoint:
     """检查点."""
+
     id: str
     timestamp: float
     description: str
@@ -76,7 +78,9 @@ class SelfHealingEngine:
             action = self._recommend_action(pattern)
             logger.warning(
                 "检测到错误模式 [%s]，建议 [%s]: %s",
-                pattern.value, action.value, error.message,
+                pattern.value,
+                action.value,
+                error.message,
             )
             return action
 
@@ -95,6 +99,7 @@ class SelfHealingEngine:
     def create_checkpoint(self, description: str, state: dict) -> Checkpoint:
         """创建检查点."""
         import uuid
+
         cp = Checkpoint(
             id=str(uuid.uuid4()),
             timestamp=time.time(),
@@ -113,17 +118,15 @@ class SelfHealingEngine:
         """检测错误模式."""
         # 1. 连续相同错误
         if self._consecutive_errors >= self._max_consecutive_errors:
-            recent = self._error_history[-self._max_consecutive_errors:]
+            recent = self._error_history[-self._max_consecutive_errors :]
             error_types = {e.error_type for e in recent}
             if len(error_types) == 1:
                 return ErrorPattern.REPEATED_FAILURE
 
         # 2. 死循环检测（最近 N 个动作重复）
         if len(self._action_history) >= self._max_loop_detection * 2:
-            recent = self._action_history[-self._max_loop_detection:]
-            previous = self._action_history[
-                -self._max_loop_detection * 2:-self._max_loop_detection
-            ]
+            recent = self._action_history[-self._max_loop_detection :]
+            previous = self._action_history[-self._max_loop_detection * 2 : -self._max_loop_detection]
             if recent == previous:
                 return ErrorPattern.INFINITE_LOOP
 
@@ -145,8 +148,7 @@ class SelfHealingEngine:
         action = action_map.get(pattern, RecoveryAction.ESCALATE)
 
         # 如果已经切换过策略多次，升级给用户
-        if (action == RecoveryAction.SWITCH_STRATEGY
-            and self._strategy_switches >= 2):
+        if action == RecoveryAction.SWITCH_STRATEGY and self._strategy_switches >= 2:
             action = RecoveryAction.ESCALATE
 
         if action == RecoveryAction.SWITCH_STRATEGY:
@@ -161,10 +163,7 @@ class SelfHealingEngine:
             "consecutive_errors": self._consecutive_errors,
             "strategy_switches": self._strategy_switches,
             "checkpoints": len(self._checkpoints),
-            "recent_errors": [
-                {"type": e.error_type, "message": e.message[:100]}
-                for e in self._error_history[-5:]
-            ],
+            "recent_errors": [{"type": e.error_type, "message": e.message[:100]} for e in self._error_history[-5:]],
         }
 
     def reset(self):

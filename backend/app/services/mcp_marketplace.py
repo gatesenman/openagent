@@ -7,7 +7,6 @@ Phase 2: 远程 MCP Server 连接 + Marketplace UI
 
 import logging
 from dataclasses import dataclass, field
-from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -15,6 +14,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class MCPServerInfo:
     """MCP Server 信息."""
+
     id: str
     name: str
     description: str
@@ -221,11 +221,13 @@ class MCPMarketplace:
         for s in self._servers.values():
             if s.installed and s.enabled:
                 for t in s.tools:
-                    tools.append({
-                        "server_id": s.id,
-                        "server_name": s.name,
-                        **t,
-                    })
+                    tools.append(
+                        {
+                            "server_id": s.id,
+                            "server_name": s.name,
+                            **t,
+                        }
+                    )
         return tools
 
 

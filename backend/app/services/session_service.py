@@ -6,14 +6,14 @@
 
 import logging
 import uuid
+from collections.abc import AsyncIterator
 from datetime import datetime
-from typing import Any, AsyncIterator
+from typing import Any
 
 from sqlalchemy.orm import Session as DBSession
 
 from app.agent.react_engine import AgentEvent, ReactEngine
 from app.models.session import Event, Message, Session
-from app.sandbox.base import BaseSandbox
 from app.sandbox.manager import sandbox_manager
 from app.services.llm_service import llm_service
 
@@ -95,9 +95,7 @@ class SessionService:
         sessions = query.order_by(Session.created_at.desc()).offset(skip).limit(limit).all()
         return sessions, total
 
-    def update_session(
-        self, db: DBSession, session_id: str, **kwargs: Any
-    ) -> Session | None:
+    def update_session(self, db: DBSession, session_id: str, **kwargs: Any) -> Session | None:
         """更新会话."""
         session = self.get_session(db, session_id)
         if not session:
@@ -143,9 +141,7 @@ class SessionService:
         db.refresh(session)
         return session
 
-    async def handoff_session(
-        self, db: DBSession, session_id: str, target_mode: str
-    ) -> Session | None:
+    async def handoff_session(self, db: DBSession, session_id: str, target_mode: str) -> Session | None:
         """交接会话 — localhost <-> cloud 模式切换.
 
         例如: 本地开发完成后交给云端继续 CI/CD
@@ -175,9 +171,7 @@ class SessionService:
         logger.info("会话已交接: %s -> %s (%s)", session_id, target_mode, old_mode)
         return session
 
-    async def fork_session(
-        self, db: DBSession, session_id: str
-    ) -> Session | None:
+    async def fork_session(self, db: DBSession, session_id: str) -> Session | None:
         """分叉会话 — 从当前状态创建新会话副本."""
         source = self.get_session(db, session_id)
         if not source:
@@ -206,9 +200,7 @@ class SessionService:
         db.commit()
         return True
 
-    async def send_message(
-        self, db: DBSession, session_id: str, content: str
-    ) -> AsyncIterator[AgentEvent]:
+    async def send_message(self, db: DBSession, session_id: str, content: str) -> AsyncIterator[AgentEvent]:
         """发送消息并触发 Agent 执行.
 
         这是核心流程：
@@ -280,25 +272,13 @@ class SessionService:
 
     def get_messages(self, db: DBSession, session_id: str) -> list[Message]:
         """获取消息历史."""
-        return (
-            db.query(Message)
-            .filter(Message.session_id == session_id)
-            .order_by(Message.created_at)
-            .all()
-        )
+        return db.query(Message).filter(Message.session_id == session_id).order_by(Message.created_at).all()
 
     def get_events(self, db: DBSession, session_id: str) -> list[Event]:
         """获取事件历史（Worklog）."""
-        return (
-            db.query(Event)
-            .filter(Event.session_id == session_id)
-            .order_by(Event.created_at)
-            .all()
-        )
+        return db.query(Event).filter(Event.session_id == session_id).order_by(Event.created_at).all()
 
-    def _build_message_history(
-        self, db: DBSession, session_id: str
-    ) -> list[dict[str, Any]]:
+    def _build_message_history(self, db: DBSession, session_id: str) -> list[dict[str, Any]]:
         """构建消息历史."""
         messages = self.get_messages(db, session_id)
         return [

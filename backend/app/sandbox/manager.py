@@ -5,9 +5,8 @@
 """
 
 import logging
-from typing import Dict
 
-from app.sandbox.base import BaseSandbox, SandboxConfig, SandboxPlatform, SandboxStatus
+from app.sandbox.base import BaseSandbox, SandboxConfig, SandboxPlatform
 from app.sandbox.docker_sandbox import DockerSandbox
 from app.sandbox.local_sandbox import LocalSandbox
 
@@ -24,7 +23,7 @@ class SandboxManager:
     """
 
     def __init__(self):
-        self._sandboxes: Dict[str, BaseSandbox] = {}
+        self._sandboxes: dict[str, BaseSandbox] = {}
 
     async def create_sandbox(
         self,
@@ -58,10 +57,7 @@ class SandboxManager:
 
         await sandbox.create()
         self._sandboxes[session_id] = sandbox
-        logger.info(
-            "沙箱已创建: session=%s, mode=%s, type=%s",
-            session_id, mode, type(sandbox).__name__
-        )
+        logger.info("沙箱已创建: session=%s, mode=%s, type=%s", session_id, mode, type(sandbox).__name__)
         return sandbox
 
     async def get_sandbox(self, session_id: str) -> BaseSandbox | None:
@@ -80,12 +76,14 @@ class SandboxManager:
         result = []
         for session_id, sandbox in self._sandboxes.items():
             status = await sandbox.get_status()
-            result.append({
-                "session_id": session_id,
-                "status": status.value,
-                "type": type(sandbox).__name__,
-                "platform": sandbox.config.platform.value,
-            })
+            result.append(
+                {
+                    "session_id": session_id,
+                    "status": status.value,
+                    "type": type(sandbox).__name__,
+                    "platform": sandbox.config.platform.value,
+                }
+            )
         return result
 
     async def cleanup_all(self) -> None:

@@ -4,8 +4,10 @@ Revision ID: 001_initial
 Revises:
 Create Date: 2026-06-06
 """
-from alembic import op
+
 import sqlalchemy as sa
+
+from alembic import op
 
 revision = "001_initial"
 down_revision = None
@@ -275,10 +277,23 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     for table in [
-        "schedules", "members", "audit_logs", "code_embeddings",
-        "analytics_events", "secrets", "service_users", "automations",
-        "skills", "snapshots", "blueprints", "repositories", "playbooks",
-        "knowledge_notes", "worklog_entries", "sessions", "users",
+        "schedules",
+        "members",
+        "audit_logs",
+        "code_embeddings",
+        "analytics_events",
+        "secrets",
+        "service_users",
+        "automations",
+        "skills",
+        "snapshots",
+        "blueprints",
+        "repositories",
+        "playbooks",
+        "knowledge_notes",
+        "worklog_entries",
+        "sessions",
+        "users",
         "organizations",
     ]:
         op.drop_table(table)

@@ -36,6 +36,7 @@ class NotificationLevel(str, Enum):
 @dataclass
 class Notification:
     """通知条目."""
+
     id: str = ""
     user_id: str = ""
     channel: NotificationChannel = NotificationChannel.IN_APP
@@ -57,6 +58,7 @@ class Notification:
 @dataclass
 class ChannelConfig:
     """通知渠道配置."""
+
     channel: NotificationChannel
     webhook_url: str = ""
     enabled: bool = True
@@ -92,9 +94,7 @@ class NotificationService:
         """发送通知到所有已订阅渠道."""
         if isinstance(level, str):
             level = NotificationLevel(level)
-        target_channels = channels or self._subscribers.get(
-            user_id, [NotificationChannel.IN_APP]
-        )
+        target_channels = channels or self._subscribers.get(user_id, [NotificationChannel.IN_APP])
         sent: list[Notification] = []
 
         for ch in target_channels:
@@ -119,10 +119,7 @@ class NotificationService:
 
     async def _dispatch(self, notif: Notification, config: ChannelConfig):
         """分发到外部渠道 (Phase 1: 日志记录, Phase 2: 实际HTTP调用)."""
-        logger.info(
-            "通知分发 → %s [%s] %s",
-            config.channel.value, notif.level.value, notif.title
-        )
+        logger.info("通知分发 → %s [%s] %s", config.channel.value, notif.level.value, notif.title)
         # Phase 2: 实际 HTTP webhook 调用
         # async with httpx.AsyncClient() as client:
         #     payload = self._format_payload(notif, config)
@@ -135,10 +132,7 @@ class NotificationService:
         limit: int = 50,
     ) -> list[dict]:
         """获取用户通知列表."""
-        results = [
-            n for n in self._notifications
-            if n.user_id == user_id and (not unread_only or not n.read)
-        ]
+        results = [n for n in self._notifications if n.user_id == user_id and (not unread_only or not n.read)]
         results.sort(key=lambda n: n.created_at, reverse=True)
         return [
             {

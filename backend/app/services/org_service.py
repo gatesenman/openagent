@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Member:
     """组织成员."""
+
     id: str = ""
     user_id: str = ""
     org_id: str = ""
@@ -37,6 +38,7 @@ class Member:
 @dataclass
 class Team:
     """团队."""
+
     id: str = ""
     org_id: str = ""
     name: str = ""
@@ -55,6 +57,7 @@ class Team:
 @dataclass
 class Organization:
     """组织."""
+
     id: str = ""
     name: str = ""
     display_name: str = ""
@@ -91,8 +94,13 @@ class OrgService:
 
     def list_orgs(self) -> list[dict]:
         return [
-            {"id": o.id, "name": o.name, "display_name": o.display_name,
-             "plan": o.plan, "member_count": len(self._members.get(o.id, []))}
+            {
+                "id": o.id,
+                "name": o.name,
+                "display_name": o.display_name,
+                "plan": o.plan,
+                "member_count": len(self._members.get(o.id, [])),
+            }
             for o in self._orgs.values()
         ]
 
@@ -108,23 +116,31 @@ class OrgService:
     # --- Members ---
 
     def add_member(
-        self, org_id: str, user_id: str, email: str = "",
-        display_name: str = "", role: str = "member"
+        self, org_id: str, user_id: str, email: str = "", display_name: str = "", role: str = "member"
     ) -> Member | None:
         if org_id not in self._orgs:
             return None
         member = Member(
-            user_id=user_id, org_id=org_id, role=role,
-            email=email, display_name=display_name,
+            user_id=user_id,
+            org_id=org_id,
+            role=role,
+            email=email,
+            display_name=display_name,
         )
         self._members.setdefault(org_id, []).append(member)
         return member
 
     def list_members(self, org_id: str) -> list[dict]:
         return [
-            {"id": m.id, "user_id": m.user_id, "email": m.email,
-             "display_name": m.display_name, "role": m.role,
-             "teams": m.teams, "is_active": m.is_active}
+            {
+                "id": m.id,
+                "user_id": m.user_id,
+                "email": m.email,
+                "display_name": m.display_name,
+                "role": m.role,
+                "teams": m.teams,
+                "is_active": m.is_active,
+            }
             for m in self._members.get(org_id, [])
         ]
 
@@ -154,8 +170,7 @@ class OrgService:
 
     def list_teams(self, org_id: str) -> list[dict]:
         return [
-            {"id": t.id, "name": t.name, "description": t.description,
-             "member_count": len(t.member_ids)}
+            {"id": t.id, "name": t.name, "description": t.description, "member_count": len(t.member_ids)}
             for t in self._teams.get(org_id, [])
         ]
 

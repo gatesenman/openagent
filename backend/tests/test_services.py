@@ -45,6 +45,7 @@ def test_playbook_manager():
 def test_codemap_analyzer():
     import tempfile
     from pathlib import Path as P
+
     from app.services.codemap.analyzer import CodeAnalyzer
 
     with tempfile.TemporaryDirectory() as td:
@@ -62,6 +63,7 @@ def test_codemap_analyzer():
 def test_codemap_metrics():
     import tempfile
     from pathlib import Path as P
+
     from app.services.codemap.metrics import MetricsAnalyzer
 
     with tempfile.TemporaryDirectory() as td:
@@ -77,13 +79,11 @@ def test_codemap_metrics():
 
 
 def test_dependency_graph():
-    from app.services.codemap.dependency_graph import DependencyGraph
-    import tempfile
-    from pathlib import Path as P
-
-    from app.services.codemap.analyzer import CodeAnalyzer as CA2
     import tempfile as tmp2
     from pathlib import Path as P2
+
+    from app.services.codemap.analyzer import CodeAnalyzer as CA2
+    from app.services.codemap.dependency_graph import DependencyGraph
 
     with tmp2.TemporaryDirectory() as td:
         (P2(td) / "a.py").write_text("import b\n", encoding="utf-8")
@@ -171,13 +171,14 @@ def test_task_planner():
 def test_git_service_init():
     """Git 服务实例化."""
     from app.services.git_service import git_service
+
     assert git_service is not None
 
 
 def test_rbac():
     """RBAC 权限映射测试."""
-    from app.core.rbac import Permission, ROLE_PERMISSIONS
     from app.core.auth import Role
+    from app.core.rbac import ROLE_PERMISSIONS, Permission
 
     # Admin 拥有所有权限
     assert len(ROLE_PERMISSIONS[Role.ADMIN]) == len(Permission)
@@ -364,7 +365,7 @@ def test_context_manager():
 
 
 def test_self_healing():
-    from app.agent.self_healing import SelfHealingEngine, ErrorRecord
+    from app.agent.self_healing import ErrorRecord, SelfHealingEngine
 
     engine = SelfHealingEngine()
 
@@ -374,10 +375,12 @@ def test_self_healing():
 
     # 连续3次相同错误 → 切换策略
     for i in range(3):
-        result = engine.record_error(ErrorRecord(
-            error_type="syntax_error",
-            message="SyntaxError: unexpected token",
-        ))
+        result = engine.record_error(
+            ErrorRecord(
+                error_type="syntax_error",
+                message="SyntaxError: unexpected token",
+            )
+        )
     assert result is not None
     assert result.value == "switch_strategy"
 
@@ -411,7 +414,7 @@ def test_memory_service():
 
     # 记忆
     m1 = svc.remember("用户习惯使用 ruff 做 lint", session_id="s1", category="preference")
-    m2 = svc.remember("项目使用 pnpm 而非 npm", session_id="s1", category="convention")
+    svc.remember("项目使用 pnpm 而非 npm", session_id="s1", category="convention")
     svc.remember("临时变量", session_id="s1", tier="short", importance=0.1)
 
     # 检索
@@ -439,14 +442,14 @@ def test_pr_review_service():
 
     svc = PRReviewService()
 
-    diff = '''diff --git a/app.py b/app.py
+    diff = """diff --git a/app.py b/app.py
 --- a/app.py
 +++ b/app.py
 @@ -1,3 +1,5 @@
 +api_key = "sk-1234567890abcdef"
 +result = eval(user_input)
  import os
-'''
+"""
     result = svc.review_diff("pr-1", "test/repo", diff)
     assert result.issues_found >= 1
     assert result.risk_level.value in ("medium", "high", "critical")
@@ -458,15 +461,14 @@ def test_pr_review_service():
 
 def test_notification_service():
     import asyncio
+
     from app.services.notification_service import NotificationService
 
     svc = NotificationService()
 
     # 发送
     loop = asyncio.new_event_loop()
-    sent = loop.run_until_complete(
-        svc.send("u1", "会话完成", body="PR已创建", level="success")
-    )
+    sent = loop.run_until_complete(svc.send("u1", "会话完成", body="PR已创建", level="success"))
     loop.close()
     assert len(sent) == 1
 
@@ -488,8 +490,8 @@ def test_worklog_service():
 
     # 记录
     e1 = svc.log("s1", "think", "分析用户需求", detail="需要实现登录模块")
-    e2 = svc.log("s1", "command", "执行 grep 搜索", duration_ms=150)
-    e3 = svc.log("s1", "milestone", "完成代码编写")
+    svc.log("s1", "command", "执行 grep 搜索", duration_ms=150)
+    svc.log("s1", "milestone", "完成代码编写")
 
     # 时间线
     timeline = svc.get_timeline("s1")
@@ -564,7 +566,7 @@ def test_billing_service():
     r1 = svc.record_usage("org1", "s1", duration_minutes=10, token_input=50000, token_output=20000)
     assert r1.acu_consumed > 0
 
-    r2 = svc.record_usage("org1", "s2", duration_minutes=30, token_input=100000, token_output=50000)
+    svc.record_usage("org1", "s2", duration_minutes=30, token_input=100000, token_output=50000)
 
     # 用量摘要
     summary = svc.get_usage_summary("org1")
@@ -594,7 +596,8 @@ def test_batch_session_service():
 
     # 创建批量
     batch = svc.create_batch(
-        "parent-1", "重构任务",
+        "parent-1",
+        "重构任务",
         [
             {"title": "重构模块A", "prompt": "重构A模块"},
             {"title": "重构模块B", "prompt": "重构B模块"},

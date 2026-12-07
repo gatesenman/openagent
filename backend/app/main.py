@@ -11,17 +11,50 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import (agents, analytics, apikeys, audit, auth, automations,
-    batch, billing, blueprints, cicd, codex_security, codemaps, computer_use,
-    deepwiki, devbox, discovery, evaluation, events, git, knowledge,
-    mcp_market, memory, notifications, onboarding, orgs, playbooks,
-    pr_review, repos, schedules, secrets, security, sessions, skills,
-    snapshots, sso, tools, worklog)
+from app.api import (
+    agents,
+    analytics,
+    apikeys,
+    audit,
+    auth,
+    automations,
+    batch,
+    billing,
+    blueprints,
+    cicd,
+    codemaps,
+    codex_security,
+    computer_use,
+    deepwiki,
+    devbox,
+    discovery,
+    evaluation,
+    events,
+    git,
+    knowledge,
+    mcp_market,
+    memory,
+    notifications,
+    onboarding,
+    orgs,
+    playbooks,
+    pr_review,
+    repos,
+    schedules,
+    secrets,
+    security,
+    sessions,
+    skills,
+    snapshots,
+    sso,
+    tools,
+    worklog,
+)
 from app.core.config import settings
 from app.core.database import Base, engine
-from app.protocols.agui import AGUIEventBuilder, AGUIEventType
+from app.protocols.a2a import a2a_server
+from app.protocols.agui import AGUIEventType
 from app.protocols.jsonrpc import JsonRpcRequest, JsonRpcResponse
-from app.protocols.a2a import a2a_server, openagent_card
 from app.protocols.mcp import mcp_server
 from app.sandbox.manager import sandbox_manager
 
@@ -152,10 +185,12 @@ async def terminal_websocket(websocket: WebSocket, session_id: str):
                 command = msg.get("command", "")
                 # 流式执行命令
                 async for output in sandbox.exec_stream(command):
-                    await websocket.send_json({
-                        "type": "output",
-                        "content": output,
-                    })
+                    await websocket.send_json(
+                        {
+                            "type": "output",
+                            "content": output,
+                        }
+                    )
                 await websocket.send_json({"type": "exec_done"})
 
             elif msg.get("type") == "ping":
@@ -186,10 +221,12 @@ async def events_websocket(websocket: WebSocket, session_id: str):
             msg = json.loads(data)
 
             if msg.get("type") == "subscribe":
-                await websocket.send_json({
-                    "type": "subscribed",
-                    "session_id": session_id,
-                })
+                await websocket.send_json(
+                    {
+                        "type": "subscribed",
+                        "session_id": session_id,
+                    }
+                )
 
             elif msg.get("type") == "ping":
                 await websocket.send_json({"type": "pong"})
@@ -214,9 +251,7 @@ async def mcp_rpc_handler(request: dict):
         rpc_resp = await mcp_server.handle_request(rpc_req)
         return rpc_resp.to_dict()
     except Exception as e:
-        return JsonRpcResponse.failure(
-            request.get("id"), -32603, f"MCP 处理异常: {e}"
-        ).to_dict()
+        return JsonRpcResponse.failure(request.get("id"), -32603, f"MCP 处理异常: {e}").to_dict()
 
 
 @app.get("/mcp/info")
@@ -300,12 +335,8 @@ async def a2a_rpc_handler(request: dict):
         elif method == "tasks/cancel":
             result = await a2a_server.handle_cancel(params)
         else:
-            return JsonRpcResponse.failure(
-                req_id, -32601, f"方法不存在: {method}"
-            ).to_dict()
+            return JsonRpcResponse.failure(req_id, -32601, f"方法不存在: {method}").to_dict()
 
         return JsonRpcResponse.success(req_id, result).to_dict()
     except Exception as e:
-        return JsonRpcResponse.failure(
-            req_id, -32603, f"A2A 处理异常: {e}"
-        ).to_dict()
+        return JsonRpcResponse.failure(req_id, -32603, f"A2A 处理异常: {e}").to_dict()

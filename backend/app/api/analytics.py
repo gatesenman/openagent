@@ -66,7 +66,11 @@ async def analytics_usage():
             {"date": "2026-06-06", "sessions": 24, "acu": 92.1, "cost": 0},
         ],
         "by_size": {
-            "xs": 30, "s": 25, "m": 20, "l": 10, "xl": 4,
+            "xs": 30,
+            "s": 25,
+            "m": 20,
+            "l": 10,
+            "xl": 4,
         },
     }
 

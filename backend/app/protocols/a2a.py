@@ -9,9 +9,9 @@
 - Message/Part: 任务中的消息和内容块
 """
 
+import logging
 import time
 import uuid
-import logging
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
@@ -64,20 +64,20 @@ class AgentCard:
     version: str = "0.1.0"
     protocol_version: str = "0.2.2"
     skills: list[AgentSkill] = field(default_factory=list)
-    capabilities: dict[str, bool] = field(default_factory=lambda: {
-        "streaming": True,
-        "pushNotifications": False,
-        "stateTransitionHistory": True,
-    })
-    authentication: dict[str, Any] = field(default_factory=lambda: {
-        "schemes": ["bearer"],
-    })
-    default_input_modes: list[str] = field(
-        default_factory=lambda: ["text"]
+    capabilities: dict[str, bool] = field(
+        default_factory=lambda: {
+            "streaming": True,
+            "pushNotifications": False,
+            "stateTransitionHistory": True,
+        }
     )
-    default_output_modes: list[str] = field(
-        default_factory=lambda: ["text"]
+    authentication: dict[str, Any] = field(
+        default_factory=lambda: {
+            "schemes": ["bearer"],
+        }
     )
+    default_input_modes: list[str] = field(default_factory=lambda: ["text"])
+    default_output_modes: list[str] = field(default_factory=lambda: ["text"])
 
     def to_dict(self) -> dict:
         return {
@@ -140,9 +140,7 @@ class TaskStatus:
 
     state: TaskState
     message: TaskMessage | None = None
-    timestamp: str = field(
-        default_factory=lambda: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    )
+    timestamp: str = field(default_factory=lambda: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
 
     def to_dict(self) -> dict:
         result: dict[str, Any] = {
@@ -164,9 +162,7 @@ class Task:
 
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     session_id: str = ""
-    status: TaskStatus = field(
-        default_factory=lambda: TaskStatus(state=TaskState.SUBMITTED)
-    )
+    status: TaskStatus = field(default_factory=lambda: TaskStatus(state=TaskState.SUBMITTED))
     history: list[TaskMessage] = field(default_factory=list)
     artifacts: list[dict] = field(default_factory=list)
     metadata: dict = field(default_factory=dict)
@@ -277,9 +273,7 @@ class A2AClient:
         self._agents[url] = card
         return card
 
-    async def send_task(
-        self, agent_url: str, message: str, task_id: str = ""
-    ) -> dict:
+    async def send_task(self, agent_url: str, message: str, task_id: str = "") -> dict:
         """向远程 Agent 发送任务."""
         logger.info("A2A 发送任务: agent=%s", agent_url)
         # 实际实现中通过 HTTP POST 发送 JSON-RPC 请求

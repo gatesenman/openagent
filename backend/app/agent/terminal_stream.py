@@ -7,7 +7,7 @@ between the frontend terminal panel and the sandbox shell.
 import asyncio
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
@@ -46,9 +46,7 @@ class TerminalSession:
     buffer: TerminalBuffer = field(default_factory=TerminalBuffer)
     cwd: str = "/workspace"
     env: dict[str, str] = field(default_factory=dict)
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     shell: str = "/bin/bash"
     cols: int = 120
     rows: int = 40
@@ -99,7 +97,7 @@ class TerminalStreamManager:
         entry = {
             "type": "input",
             "data": data,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
         self._command_history[terminal_id].append(entry)
 
@@ -110,7 +108,7 @@ class TerminalStreamManager:
         out_entry = {
             "type": "output",
             "data": output,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
         self._command_history[terminal_id].append(out_entry)
 
@@ -162,15 +160,11 @@ class TerminalStreamManager:
         if terminal:
             terminal.state = TerminalState.CLOSED
             # Notify subscribers
-            await self._broadcast(
-                terminal_id, {"type": "close", "terminal_id": terminal_id}
-            )
+            await self._broadcast(terminal_id, {"type": "close", "terminal_id": terminal_id})
             self._terminals.pop(terminal_id, None)
             self._subscribers.pop(terminal_id, None)
 
-    async def _execute_in_sandbox(
-        self, terminal: TerminalSession, command: str
-    ) -> str:
+    async def _execute_in_sandbox(self, terminal: TerminalSession, command: str) -> str:
         """Execute command in the sandbox environment.
 
         In production this pipes to the Docker/VM PTY.
@@ -184,9 +178,7 @@ class TerminalStreamManager:
 
         return f"$ {command}\n[sandbox:{terminal.sandbox_id}] Executed in {terminal.cwd}"
 
-    async def _broadcast(
-        self, terminal_id: str, message: dict[str, Any]
-    ) -> None:
+    async def _broadcast(self, terminal_id: str, message: dict[str, Any]) -> None:
         """Broadcast message to all subscribers of a terminal."""
         for queue in self._subscribers.get(terminal_id, []):
             await queue.put(message)

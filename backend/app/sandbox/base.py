@@ -4,13 +4,14 @@
 """
 
 from abc import ABC, abstractmethod
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import AsyncIterator
 
 
 class SandboxStatus(str, Enum):
     """沙箱状态."""
+
     CREATING = "creating"
     RUNNING = "running"
     PAUSED = "paused"
@@ -21,6 +22,7 @@ class SandboxStatus(str, Enum):
 
 class SandboxPlatform(str, Enum):
     """沙箱平台."""
+
     LINUX = "linux"
     WINDOWS = "windows"
 
@@ -28,13 +30,14 @@ class SandboxPlatform(str, Enum):
 @dataclass
 class SandboxConfig:
     """沙箱配置."""
+
     platform: SandboxPlatform = SandboxPlatform.LINUX
     image: str = "ubuntu:22.04"
-    cpu_limit: float = 2.0          # CPU 核数
-    memory_limit: str = "4g"        # 内存限制
-    disk_limit: str = "20g"         # 磁盘限制
-    timeout: int = 3600             # 超时时间（秒）
-    network_enabled: bool = True    # 是否允许网络
+    cpu_limit: float = 2.0  # CPU 核数
+    memory_limit: str = "4g"  # 内存限制
+    disk_limit: str = "20g"  # 磁盘限制
+    timeout: int = 3600  # 超时时间（秒）
+    network_enabled: bool = True  # 是否允许网络
     ports: dict[int, int] = field(default_factory=dict)  # 端口映射
     env_vars: dict[str, str] = field(default_factory=dict)
     workspace_path: str = "/workspace"  # 沙箱内工作目录
@@ -43,6 +46,7 @@ class SandboxConfig:
 @dataclass
 class ExecResult:
     """命令执行结果."""
+
     exit_code: int
     stdout: str
     stderr: str
@@ -52,6 +56,7 @@ class ExecResult:
 @dataclass
 class FileInfo:
     """文件信息."""
+
     path: str
     name: str
     is_dir: bool
@@ -80,9 +85,7 @@ class BaseSandbox(ABC):
         """销毁沙箱环境并清理资源."""
 
     @abstractmethod
-    async def exec_command(
-        self, command: str, timeout: int | None = None, workdir: str | None = None
-    ) -> ExecResult:
+    async def exec_command(self, command: str, timeout: int | None = None, workdir: str | None = None) -> ExecResult:
         """在沙箱中执行命令."""
 
     @abstractmethod

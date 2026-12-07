@@ -10,7 +10,7 @@ import logging
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -45,11 +45,13 @@ class Span:
             self.start_time = time.time()
 
     def add_event(self, name: str, attributes: dict[str, Any] | None = None) -> None:
-        self.events.append({
-            "name": name,
-            "timestamp": time.time(),
-            "attributes": attributes or {},
-        })
+        self.events.append(
+            {
+                "name": name,
+                "timestamp": time.time(),
+                "attributes": attributes or {},
+            }
+        )
 
     def finish(self, status: str = "ok") -> None:
         self.end_time = time.time()
@@ -115,7 +117,7 @@ class Tracer:
     def _record(self, span: Span) -> None:
         self._spans.append(span)
         if len(self._spans) > self._max_spans:
-            self._spans = self._spans[-self._max_spans:]
+            self._spans = self._spans[-self._max_spans :]
         logger.debug(
             "span: %s duration=%.1fms status=%s",
             span.name,
@@ -175,10 +177,7 @@ class MetricsCollector:
         """全量指标快照."""
         return {
             "counters": dict(self.counters),
-            "histograms": {
-                name: self.get_histogram_stats(name)
-                for name in self.histograms
-            },
+            "histograms": {name: self.get_histogram_stats(name) for name in self.histograms},
         }
 
 

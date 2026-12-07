@@ -33,9 +33,7 @@ class SearchRequest(BaseModel):
 async def deepwiki_status():
     """DeepWiki 状态概览."""
     indexed_repos = list(repo_indexer._indexed_symbols.keys())
-    total_symbols = sum(
-        len(syms) for syms in repo_indexer._indexed_symbols.values()
-    )
+    total_symbols = sum(len(syms) for syms in repo_indexer._indexed_symbols.values())
     return {
         "status": "ready",
         "indexed_repos": len(indexed_repos),

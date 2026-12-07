@@ -16,11 +16,12 @@ logger = logging.getLogger(__name__)
 @dataclass
 class ServiceUser:
     """Service User（API 访问用户）."""
+
     id: str
     name: str
     description: str = ""
     api_key_prefix: str = ""  # 显示用前缀 "oa_...abc"
-    api_key_hash: str = ""    # 完整 key 的 hash
+    api_key_hash: str = ""  # 完整 key 的 hash
     permissions: list[str] = field(default_factory=lambda: ["read"])
     created_at: float = field(default_factory=time.time)
     last_used_at: float | None = None
@@ -47,7 +48,9 @@ class APIKeysService:
         self._key_to_user: dict[str, str] = {}  # key_hash -> user_id
 
     def create_service_user(
-        self, name: str, description: str = "",
+        self,
+        name: str,
+        description: str = "",
         permissions: list[str] | None = None,
     ) -> tuple[ServiceUser, str]:
         """创建 Service User 并生成 API Key.
@@ -95,9 +98,7 @@ class APIKeysService:
         if not user:
             return False
         # 移除 key 映射
-        self._key_to_user = {
-            k: v for k, v in self._key_to_user.items() if v != user_id
-        }
+        self._key_to_user = {k: v for k, v in self._key_to_user.items() if v != user_id}
         del self._service_users[user_id]
         logger.info("Service User 已删除: %s", user.name)
         return True

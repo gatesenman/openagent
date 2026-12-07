@@ -9,8 +9,8 @@
 
 import logging
 import re
-import uuid
 import time
+import uuid
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -18,9 +18,9 @@ logger = logging.getLogger(__name__)
 
 
 class ReviewSeverity(str, Enum):
-    BUG = "bug"          # 明确的缺陷
-    FLAG = "flag"        # 需要调查
-    NOTE = "note"        # 建议改进
+    BUG = "bug"  # 明确的缺陷
+    FLAG = "flag"  # 需要调查
+    NOTE = "note"  # 建议改进
 
 
 class RiskLevel(str, Enum):
@@ -33,13 +33,14 @@ class RiskLevel(str, Enum):
 @dataclass
 class ReviewComment:
     """Review 评论."""
+
     id: str = ""
     file_path: str = ""
     line: int = 0
     severity: ReviewSeverity = ReviewSeverity.NOTE
     message: str = ""
     suggestion: str = ""  # 建议的修改
-    rule: str = ""        # 触发的规则
+    rule: str = ""  # 触发的规则
 
     def __post_init__(self):
         if not self.id:
@@ -49,6 +50,7 @@ class ReviewComment:
 @dataclass
 class ReviewResult:
     """PR Review 结果."""
+
     pr_id: str = ""
     repo: str = ""
     comments: list[ReviewComment] = field(default_factory=list)
@@ -66,9 +68,10 @@ class ReviewResult:
 @dataclass
 class ReviewRule:
     """Review 规则."""
+
     id: str = ""
-    pattern: str = ""       # 文件匹配模式 (glob)
-    check_type: str = ""    # security / style / complexity / custom
+    pattern: str = ""  # 文件匹配模式 (glob)
+    check_type: str = ""  # security / style / complexity / custom
     severity: ReviewSeverity = ReviewSeverity.NOTE
     message: str = ""
     enabled: bool = True
@@ -139,12 +142,14 @@ class PRReviewService:
 
     def _init_builtin_rules(self):
         for r in BUILTIN_RULES:
-            self._rules.append(ReviewRule(
-                pattern=r["pattern"],
-                check_type=r["check_type"],
-                severity=ReviewSeverity(r["severity"]),
-                message=r["message"],
-            ))
+            self._rules.append(
+                ReviewRule(
+                    pattern=r["pattern"],
+                    check_type=r["check_type"],
+                    severity=ReviewSeverity(r["severity"]),
+                    message=r["message"],
+                )
+            )
 
     def review_diff(self, pr_id: str, repo: str, diff_text: str) -> ReviewResult:
         """审查 PR diff."""
@@ -169,13 +174,15 @@ class PRReviewService:
                 for rule_def in BUILTIN_RULES:
                     regex = rule_def.get("regex")
                     if regex and re.search(regex, added_line, re.IGNORECASE):
-                        comments.append(ReviewComment(
-                            file_path=current_file,
-                            line=current_line,
-                            severity=ReviewSeverity(rule_def["severity"]),
-                            message=rule_def["message"],
-                            rule=rule_def["check_type"],
-                        ))
+                        comments.append(
+                            ReviewComment(
+                                file_path=current_file,
+                                line=current_line,
+                                severity=ReviewSeverity(rule_def["severity"]),
+                                message=rule_def["message"],
+                                rule=rule_def["check_type"],
+                            )
+                        )
             elif not line.startswith("-"):
                 current_line += 1
 
@@ -205,9 +212,7 @@ class PRReviewService:
             return RiskLevel.MEDIUM
         return RiskLevel.LOW
 
-    def _generate_summary(
-        self, comments: list[ReviewComment], files: int, risk: RiskLevel
-    ) -> str:
+    def _generate_summary(self, comments: list[ReviewComment], files: int, risk: RiskLevel) -> str:
         """生成审查摘要."""
         bugs = sum(1 for c in comments if c.severity == ReviewSeverity.BUG)
         flags = sum(1 for c in comments if c.severity == ReviewSeverity.FLAG)
@@ -217,8 +222,7 @@ class PRReviewService:
         emoji = risk_emoji.get(risk.value, "⚪")
 
         return (
-            f"{emoji} 风险等级: {risk.value.upper()}\n"
-            f"审查文件: {files} | Bug: {bugs} | Flag: {flags} | Note: {notes}\n"
+            f"{emoji} 风险等级: {risk.value.upper()}\n审查文件: {files} | Bug: {bugs} | Flag: {flags} | Note: {notes}\n"
         )
 
     def get_result(self, pr_id: str) -> ReviewResult | None:
@@ -229,8 +233,13 @@ class PRReviewService:
 
     def list_rules(self) -> list[dict]:
         return [
-            {"id": r.id, "pattern": r.pattern, "check_type": r.check_type,
-             "severity": r.severity.value, "enabled": r.enabled}
+            {
+                "id": r.id,
+                "pattern": r.pattern,
+                "check_type": r.check_type,
+                "severity": r.severity.value,
+                "enabled": r.enabled,
+            }
             for r in self._rules
         ]
 

@@ -5,10 +5,9 @@ Agent 的所有操作（执行命令/读写文件/Git操作）都在容器内完
 """
 
 import asyncio
-import json
 import logging
 import time
-from typing import AsyncIterator
+from collections.abc import AsyncIterator
 
 from app.sandbox.base import (
     BaseSandbox,
@@ -44,15 +43,22 @@ class DockerSandbox(BaseSandbox):
             env_args.extend(["-e", f"{key}={value}"])
 
         cmd = [
-            "docker", "run", "-d",
-            "--name", self.container_name,
-            "--cpus", str(self.config.cpu_limit),
-            "--memory", self.config.memory_limit,
-            "-w", self.config.workspace_path,
+            "docker",
+            "run",
+            "-d",
+            "--name",
+            self.container_name,
+            "--cpus",
+            str(self.config.cpu_limit),
+            "--memory",
+            self.config.memory_limit,
+            "-w",
+            self.config.workspace_path,
             *port_args,
             *env_args,
             self.config.image,
-            "sleep", "infinity",  # 保持容器运行
+            "sleep",
+            "infinity",  # 保持容器运行
         ]
 
         result = await self._run_host_command(cmd)
@@ -64,9 +70,7 @@ class DockerSandbox(BaseSandbox):
             # 初始化工作目录
             await self.exec_command(f"mkdir -p {self.config.workspace_path}")
             # 安装基础工具
-            await self.exec_command(
-                "apt-get update -qq && apt-get install -y -qq git curl wget vim > /dev/null 2>&1"
-            )
+            await self.exec_command("apt-get update -qq && apt-get install -y -qq git curl wget vim > /dev/null 2>&1")
         else:
             self.status = SandboxStatus.ERROR
             logger.error("容器创建失败: %s", result.stderr)
@@ -74,22 +78,22 @@ class DockerSandbox(BaseSandbox):
 
     async def destroy(self) -> None:
         """销毁容器."""
-        await self._run_host_command(
-            ["docker", "rm", "-f", self.container_name]
-        )
+        await self._run_host_command(["docker", "rm", "-f", self.container_name])
         self.status = SandboxStatus.DESTROYED
         logger.info("容器已销毁: %s", self.container_name)
 
-    async def exec_command(
-        self, command: str, timeout: int | None = None, workdir: str | None = None
-    ) -> ExecResult:
+    async def exec_command(self, command: str, timeout: int | None = None, workdir: str | None = None) -> ExecResult:
         """在容器中执行命令."""
         work = workdir or self.config.workspace_path
         cmd = [
-            "docker", "exec",
-            "-w", work,
+            "docker",
+            "exec",
+            "-w",
+            work,
             self.container_name,
-            "bash", "-c", command,
+            "bash",
+            "-c",
+            command,
         ]
 
         effective_timeout = timeout or self.config.timeout
@@ -101,9 +105,7 @@ class DockerSandbox(BaseSandbox):
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
             )
-            stdout_bytes, stderr_bytes = await asyncio.wait_for(
-                proc.communicate(), timeout=effective_timeout
-            )
+            stdout_bytes, stderr_bytes = await asyncio.wait_for(proc.communicate(), timeout=effective_timeout)
             duration_ms = int((time.monotonic() - start) * 1000)
             return ExecResult(
                 exit_code=proc.returncode or 0,
@@ -111,7 +113,7 @@ class DockerSandbox(BaseSandbox):
                 stderr=stderr_bytes.decode("utf-8", errors="replace"),
                 duration_ms=duration_ms,
             )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             duration_ms = int((time.monotonic() - start) * 1000)
             return ExecResult(
                 exit_code=-1,
@@ -126,10 +128,14 @@ class DockerSandbox(BaseSandbox):
         """流式执行命令（用于终端面板实时输出）."""
         work = workdir or self.config.workspace_path
         cmd = [
-            "docker", "exec",
-            "-w", work,
+            "docker",
+            "exec",
+            "-w",
+            work,
             self.container_name,
-            "bash", "-c", command,
+            "bash",
+            "-c",
+            command,
         ]
 
         proc = await asyncio.create_subprocess_exec(
@@ -161,7 +167,7 @@ class DockerSandbox(BaseSandbox):
         escaped = content.replace("'", "'\\''")
         result = await self.exec_command(f"cat > '{path}' << 'OPENAGENT_EOF'\n{escaped}\nOPENAGENT_EOF")
         if result.exit_code != 0:
-            raise IOError(f"Failed to write file: {result.stderr}")
+            raise OSError(f"Failed to write file: {result.stderr}")
 
     async def list_files(self, path: str = "/workspace") -> list[FileInfo]:
         """列出容器内目录."""
@@ -176,32 +182,28 @@ class DockerSandbox(BaseSandbox):
             if len(parts) == 4:
                 file_type, size, mtime, filepath = parts
                 name = filepath.rsplit("/", 1)[-1] if "/" in filepath else filepath
-                files.append(FileInfo(
-                    path=filepath,
-                    name=name,
-                    is_dir=(file_type == "d"),
-                    size=int(size) if size.isdigit() else 0,
-                    modified_at=mtime,
-                ))
+                files.append(
+                    FileInfo(
+                        path=filepath,
+                        name=name,
+                        is_dir=(file_type == "d"),
+                        size=int(size) if size.isdigit() else 0,
+                        modified_at=mtime,
+                    )
+                )
         return files
 
     async def upload_file(self, local_path: str, remote_path: str) -> None:
         """上传文件到容器."""
-        await self._run_host_command(
-            ["docker", "cp", local_path, f"{self.container_name}:{remote_path}"]
-        )
+        await self._run_host_command(["docker", "cp", local_path, f"{self.container_name}:{remote_path}"])
 
     async def download_file(self, remote_path: str, local_path: str) -> None:
         """从容器下载文件."""
-        await self._run_host_command(
-            ["docker", "cp", f"{self.container_name}:{remote_path}", local_path]
-        )
+        await self._run_host_command(["docker", "cp", f"{self.container_name}:{remote_path}", local_path])
 
     async def get_status(self) -> SandboxStatus:
         """获取容器状态."""
-        result = await self._run_host_command(
-            ["docker", "inspect", "-f", "{{.State.Status}}", self.container_name]
-        )
+        result = await self._run_host_command(["docker", "inspect", "-f", "{{.State.Status}}", self.container_name])
         status_map = {
             "running": SandboxStatus.RUNNING,
             "paused": SandboxStatus.PAUSED,
@@ -225,9 +227,7 @@ class DockerSandbox(BaseSandbox):
     async def snapshot(self) -> str:
         """创建容器快照（Docker commit）."""
         snapshot_tag = f"openagent-snapshot-{self.sandbox_id}:{int(time.time())}"
-        await self._run_host_command(
-            ["docker", "commit", self.container_name, snapshot_tag]
-        )
+        await self._run_host_command(["docker", "commit", self.container_name, snapshot_tag])
         logger.info("快照已创建: %s", snapshot_tag)
         return snapshot_tag
 

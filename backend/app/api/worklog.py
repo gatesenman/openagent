@@ -32,9 +32,7 @@ async def log_entry(session_id: str, data: dict):
 @router.post("/{session_id}/annotate")
 async def annotate_entry(session_id: str, data: dict):
     """添加注释."""
-    ok = worklog_service.annotate(
-        data.get("entry_id", ""), session_id, data.get("text", "")
-    )
+    ok = worklog_service.annotate(data.get("entry_id", ""), session_id, data.get("text", ""))
     return {"ok": ok}
 
 

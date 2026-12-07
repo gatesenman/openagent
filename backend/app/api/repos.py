@@ -27,8 +27,11 @@ async def list_repos(language: str | None = None):
 async def add_repo(req: AddRepoRequest):
     """添加仓库."""
     repo = repos_service.add_repo(
-        name=req.name, url=req.url, default_branch=req.default_branch,
-        language=req.language, description=req.description,
+        name=req.name,
+        url=req.url,
+        default_branch=req.default_branch,
+        language=req.language,
+        description=req.description,
     )
     return repo.to_dict()
 

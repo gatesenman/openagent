@@ -26,7 +26,7 @@ def test_jwt_create_and_verify():
 
 
 def test_jwt_expired():
-    from app.core.auth import verify_token, create_access_token
+    from app.core.auth import create_access_token, verify_token
 
     token = create_access_token("u1", expires_minutes=-1)
     assert verify_token(token) is None
@@ -40,7 +40,7 @@ def test_jwt_invalid():
 
 
 def test_user_store():
-    from app.core.auth import UserStore, Role
+    from app.core.auth import UserStore
 
     store = UserStore()
     user = store.create_user("alice", "alice@test.com", "pass123")
@@ -56,7 +56,8 @@ def test_user_store():
 
 def test_event_hub():
     import asyncio
-    from app.core.event_hub import AgentEvent, EventType, EventHub
+
+    from app.core.event_hub import AgentEvent, EventHub, EventType
 
     hub = EventHub()
 
@@ -106,12 +107,14 @@ def test_telemetry_tracer():
 def test_jsonrpc():
     from app.protocols.jsonrpc import JsonRpcRequest, JsonRpcResponse
 
-    req = JsonRpcRequest.from_dict({
-        "jsonrpc": "2.0",
-        "method": "test",
-        "params": {"a": 1},
-        "id": "1",
-    })
+    req = JsonRpcRequest.from_dict(
+        {
+            "jsonrpc": "2.0",
+            "method": "test",
+            "params": {"a": 1},
+            "id": "1",
+        }
+    )
     assert req.method == "test"
     assert req.params["a"] == 1
 

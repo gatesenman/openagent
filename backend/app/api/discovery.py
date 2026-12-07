@@ -42,7 +42,7 @@ LLMS_TXT = """# OpenAgent
 - JSON-RPC 2.0: Base communication protocol
 """
 
-AGENTS_TXT = """# agents.txt - OpenAgent Discovery
+AGENTS_TXT = f"""# agents.txt - OpenAgent Discovery
 # Version: 1.0
 # Protocol: A2A + MCP + AG-UI
 
@@ -52,7 +52,7 @@ Allow: /mcp/rpc
 Allow: /a2a/
 
 Agent-name: OpenAgent
-Agent-version: {version}
+Agent-version: {settings.APP_VERSION}
 Agent-description: AI-driven full lifecycle software development platform
 Agent-capabilities: code-generation, code-review, testing, debugging, deployment, deepwiki, codemap
 Agent-protocols: mcp, a2a, ag-ui, json-rpc-2.0
@@ -65,7 +65,7 @@ MCP-transport: streamable-http
 # A2A endpoint
 A2A-endpoint: /a2a/
 A2A-card: /.well-known/agent.json
-""".format(version=settings.APP_VERSION)
+"""
 
 
 @router.get("/llms.txt", response_class=PlainTextResponse)
@@ -87,7 +87,7 @@ async def agent_json():
         "name": "OpenAgent",
         "version": settings.APP_VERSION,
         "description": "AI-driven full lifecycle software development platform",
-        "url": f"http://localhost:8000",
+        "url": "http://localhost:8000",
         "protocols": {
             "mcp": {
                 "version": "2025-03-26",

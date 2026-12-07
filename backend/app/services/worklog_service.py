@@ -17,20 +17,21 @@ logger = logging.getLogger(__name__)
 
 
 class WorklogCategory(str, Enum):
-    THINK = "think"        # Agent 思考
+    THINK = "think"  # Agent 思考
     TOOL_CALL = "tool_call"  # 工具调用
     TOOL_RESULT = "tool_result"  # 工具结果
-    CODE_EDIT = "code_edit"   # 代码编辑
-    COMMAND = "command"      # Shell 命令
-    GIT = "git"             # Git 操作
-    ERROR = "error"         # 错误
+    CODE_EDIT = "code_edit"  # 代码编辑
+    COMMAND = "command"  # Shell 命令
+    GIT = "git"  # Git 操作
+    ERROR = "error"  # 错误
     MILESTONE = "milestone"  # 里程碑
-    USER = "user"           # 用户消息
+    USER = "user"  # 用户消息
 
 
 @dataclass
 class WorklogEntry:
     """Worklog 条目."""
+
     id: str = ""
     session_id: str = ""
     category: WorklogCategory = WorklogCategory.TOOL_CALL
@@ -51,6 +52,7 @@ class WorklogEntry:
 @dataclass
 class ReplayState:
     """回放状态."""
+
     session_id: str = ""
     entries: list[WorklogEntry] = field(default_factory=list)
     current_index: int = 0
@@ -178,13 +180,9 @@ class WorklogService:
     def extract_milestones(self, session_id: str) -> list[dict]:
         """提取里程碑事件."""
         entries = self._entries.get(session_id, [])
-        milestones = [
-            e for e in entries
-            if e.category == WorklogCategory.MILESTONE or e.annotations
-        ]
+        milestones = [e for e in entries if e.category == WorklogCategory.MILESTONE or e.annotations]
         return [
-            {"id": e.id, "title": e.title, "timestamp": e.timestamp, "annotations": e.annotations}
-            for e in milestones
+            {"id": e.id, "title": e.title, "timestamp": e.timestamp, "annotations": e.annotations} for e in milestones
         ]
 
 

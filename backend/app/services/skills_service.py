@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Skill:
     """技能定义."""
+
     id: str
     repo_id: str
     name: str
@@ -44,17 +45,18 @@ class SkillsService:
         self._skills: dict[str, Skill] = {}
 
     def list_skills(self, repo_id: str) -> list[dict]:
-        return [
-            s.to_dict() for s in self._skills.values()
-            if s.repo_id == repo_id
-        ]
+        return [s.to_dict() for s in self._skills.values() if s.repo_id == repo_id]
 
     def get_skill(self, skill_id: str) -> Skill | None:
         return self._skills.get(skill_id)
 
     def create_skill(
-        self, repo_id: str, name: str, description: str = "",
-        content: str = "", path: str = ".agents/skills/SKILL.md",
+        self,
+        repo_id: str,
+        name: str,
+        description: str = "",
+        content: str = "",
+        path: str = ".agents/skills/SKILL.md",
     ) -> Skill:
         skill = Skill(
             id=str(uuid.uuid4()),
@@ -91,6 +93,7 @@ class SkillsService:
             parts = content.split("---", 2)
             if len(parts) >= 3:
                 import yaml
+
                 try:
                     meta = yaml.safe_load(parts[1])
                     if isinstance(meta, dict):

@@ -3,9 +3,7 @@
 SQLAlchemy ORM 定义 (Phase 2 PostgreSQL 使用)。
 """
 
-from datetime import datetime
-
-from sqlalchemy import Column, DateTime, Enum, String
+from sqlalchemy import Column, DateTime, String
 from sqlalchemy.sql import func
 
 from app.core.database import Base

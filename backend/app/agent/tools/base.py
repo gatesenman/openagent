@@ -14,6 +14,7 @@ from app.sandbox.base import BaseSandbox
 @dataclass
 class ToolResult:
     """工具执行结果."""
+
     success: bool
     output: str
     error: str | None = None

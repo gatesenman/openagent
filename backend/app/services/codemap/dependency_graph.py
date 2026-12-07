@@ -3,7 +3,7 @@
 构建模块间的依赖关系图，检测循环依赖。
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from app.services.codemap.analyzer import ModuleInfo
 
@@ -11,6 +11,7 @@ from app.services.codemap.analyzer import ModuleInfo
 @dataclass
 class DependencyEdge:
     """依赖边."""
+
     source: str
     target: str
     import_type: str = "direct"  # direct / re-export / dynamic
@@ -38,14 +39,16 @@ class DependencyGraph:
 
         # 创建节点
         for module in modules:
-            self.nodes.append({
-                "id": module.path,
-                "name": module.name,
-                "language": module.language,
-                "size": module.size_lines,
-                "complexity": module.complexity,
-                "symbols": module.symbols,
-            })
+            self.nodes.append(
+                {
+                    "id": module.path,
+                    "name": module.name,
+                    "language": module.language,
+                    "size": module.size_lines,
+                    "complexity": module.complexity,
+                    "symbols": module.symbols,
+                }
+            )
             self._adjacency[module.path] = []
 
         # 创建边
@@ -161,6 +164,7 @@ class DependencyGraph:
         # 相对路径解析
         if import_path.startswith("."):
             import os
+
             source_dir = os.path.dirname(source_path)
             resolved = os.path.normpath(os.path.join(source_dir, import_path))
             for ext in ["", ".py", ".js", ".ts", ".tsx", ".jsx"]:

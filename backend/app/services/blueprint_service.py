@@ -24,6 +24,7 @@ class SnapshotStatus(str, Enum):
 @dataclass
 class Blueprint:
     """环境蓝图."""
+
     id: str
     name: str
     repo_id: str | None = None  # None = org level
@@ -61,6 +62,7 @@ class Blueprint:
 @dataclass
 class Snapshot:
     """环境快照."""
+
     id: str
     blueprint_id: str
     status: SnapshotStatus = SnapshotStatus.BUILDING
@@ -134,7 +136,9 @@ class BlueprintService:
         return self._blueprints.get(blueprint_id)
 
     def list_blueprints(
-        self, target: str | None = None, repo_id: str | None = None,
+        self,
+        target: str | None = None,
+        repo_id: str | None = None,
     ) -> list[dict]:
         results = []
         for bp in self._blueprints.values():
@@ -168,7 +172,9 @@ class BlueprintService:
         return bp
 
     def update_blueprint(
-        self, blueprint_id: str, **kwargs,
+        self,
+        blueprint_id: str,
+        **kwargs,
     ) -> Blueprint | None:
         bp = self._blueprints.get(blueprint_id)
         if not bp:

@@ -2,8 +2,8 @@
 
 from fastapi import APIRouter
 
-from app.schemas.agent import AgentConfig
 from app.sandbox.manager import sandbox_manager
+from app.schemas.agent import AgentConfig
 
 router = APIRouter()
 
@@ -15,13 +15,13 @@ async def agent_info():
         "name": "OpenAgent",
         "version": "0.1.0",
         "capabilities": [
-            "planning",      # 规划
-            "coding",        # 编码
-            "testing",       # 测试
-            "debugging",     # 调试
-            "deployment",    # 部署
-            "code_review",   # 代码审查
-            "documentation", # 文档生成
+            "planning",  # 规划
+            "coding",  # 编码
+            "testing",  # 测试
+            "debugging",  # 调试
+            "deployment",  # 部署
+            "code_review",  # 代码审查
+            "documentation",  # 文档生成
         ],
         "modes": [
             {"id": "localhost", "name": "本地模式", "description": "使用本地LLM（Ollama）"},

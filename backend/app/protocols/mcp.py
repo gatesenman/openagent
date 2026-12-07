@@ -15,7 +15,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.protocols.jsonrpc import (
-    JsonRpcErrorCode,
     JsonRpcRequest,
     JsonRpcResponse,
     JsonRpcRouter,
@@ -212,16 +211,12 @@ class MCPClient:
         # 实际实现中通过 JSON-RPC 调用 tools/list
         return []
 
-    async def call_tool(
-        self, server_name: str, tool_name: str, arguments: dict | None = None
-    ) -> dict:
+    async def call_tool(self, server_name: str, tool_name: str, arguments: dict | None = None) -> dict:
         """调用远程工具."""
         if server_name not in self._connected:
             raise ValueError(f"未连接到服务器: {server_name}")
         # 实际实现中通过 JSON-RPC 调用 tools/call
-        logger.info(
-            "MCP 远程工具调用: server=%s, tool=%s", server_name, tool_name
-        )
+        logger.info("MCP 远程工具调用: server=%s, tool=%s", server_name, tool_name)
         return {"content": [{"type": "text", "text": "工具调用占位响应"}]}
 
     def list_servers(self) -> list[dict]:

@@ -6,7 +6,7 @@ token efficiency, and time-to-PR.
 """
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
@@ -199,29 +199,24 @@ class AgentEvaluator:
         if not case:
             raise ValueError(f"Eval case {case_id} not found")
 
-        started = datetime.now(timezone.utc)
+        started = datetime.now(UTC)
         run = EvalRun(
             case_id=case_id,
             result=EvalResult.PASS,
             started_at=started.isoformat(),
-            dimensions={k: EvalDimension(**{
-                "name": v.name,
-                "description": v.description,
-                "target": v.target,
-                "weight": v.weight,
-                "unit": v.unit,
-            }) for k, v in self.STANDARD_DIMENSIONS.items()},
+            dimensions={
+                k: EvalDimension(name=v.name, description=v.description, target=v.target, weight=v.weight, unit=v.unit)
+                for k, v in self.STANDARD_DIMENSIONS.items()
+            },
         )
 
         # In production: actually run the Agent on the case
         # For now: return structured skeleton
-        run.completed_at = datetime.now(timezone.utc).isoformat()
+        run.completed_at = datetime.now(UTC).isoformat()
         self._runs.append(run)
         return run
 
-    async def run_suite(
-        self, benchmark: BenchmarkType | None = None, tags: list[str] | None = None
-    ) -> list[EvalRun]:
+    async def run_suite(self, benchmark: BenchmarkType | None = None, tags: list[str] | None = None) -> list[EvalRun]:
         """Run all matching evaluation cases."""
         cases = list(self._cases.values())
         if benchmark:
@@ -247,21 +242,11 @@ class AgentEvaluator:
             "total_runs": total,
             "passed": passed,
             "pass_rate": round(passed / total * 100, 1) if total else 0,
-            "avg_tokens": (
-                round(sum(r.total_tokens for r in self._runs) / total)
-                if total
-                else 0
-            ),
-            "avg_duration": (
-                round(sum(r.duration_seconds for r in self._runs) / total, 1)
-                if total
-                else 0
-            ),
+            "avg_tokens": (round(sum(r.total_tokens for r in self._runs) / total) if total else 0),
+            "avg_duration": (round(sum(r.duration_seconds for r in self._runs) / total, 1) if total else 0),
         }
 
-    def list_cases(
-        self, benchmark: BenchmarkType | None = None
-    ) -> list[dict[str, Any]]:
+    def list_cases(self, benchmark: BenchmarkType | None = None) -> list[dict[str, Any]]:
         """List available evaluation cases."""
         cases = list(self._cases.values())
         if benchmark:

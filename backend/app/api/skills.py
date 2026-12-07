@@ -45,7 +45,10 @@ async def create_skill(repo_id: str, req: CreateSkillRequest):
 async def update_skill(repo_id: str, skill_id: str, req: UpdateSkillRequest):
     """更新 Skill."""
     skill = skills_service.update_skill(
-        skill_id, name=req.name, description=req.description, content=req.content,
+        skill_id,
+        name=req.name,
+        description=req.description,
+        content=req.content,
     )
     if not skill:
         raise HTTPException(status_code=404, detail="Skill 不存在")

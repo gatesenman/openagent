@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class MemoryEntry:
     """记忆条目."""
+
     id: str = ""
     session_id: str = ""
     content: str = ""
@@ -158,8 +159,7 @@ class MemoryService:
     def cleanup(self, threshold: float = 0.05) -> int:
         """清理衰减到阈值以下的短期记忆."""
         to_remove = [
-            mid for mid, m in self._memories.items()
-            if m.tier == "short" and m.effective_importance < threshold
+            mid for mid, m in self._memories.items() if m.tier == "short" and m.effective_importance < threshold
         ]
         for mid in to_remove:
             self.forget(mid)
@@ -176,13 +176,15 @@ class MemoryService:
         for mem in memories + working + long_term:
             if mem.id not in seen:
                 seen.add(mem.id)
-                context.append({
-                    "id": mem.id,
-                    "content": mem.content,
-                    "category": mem.category,
-                    "tier": mem.tier,
-                    "importance": round(mem.effective_importance, 3),
-                })
+                context.append(
+                    {
+                        "id": mem.id,
+                        "content": mem.content,
+                        "category": mem.category,
+                        "tier": mem.tier,
+                        "importance": round(mem.effective_importance, 3),
+                    }
+                )
         return context
 
     def get_stats(self) -> dict:

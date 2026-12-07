@@ -18,34 +18,34 @@ class AGUIEventType(str, Enum):
     """AG-UI 标准事件类型（16种）."""
 
     # === 运行生命周期 ===
-    RUN_STARTED = "RUN_STARTED"          # Agent 开始执行
-    RUN_FINISHED = "RUN_FINISHED"        # Agent 执行完成
-    RUN_ERROR = "RUN_ERROR"              # Agent 执行出错
+    RUN_STARTED = "RUN_STARTED"  # Agent 开始执行
+    RUN_FINISHED = "RUN_FINISHED"  # Agent 执行完成
+    RUN_ERROR = "RUN_ERROR"  # Agent 执行出错
 
     # === 步骤生命周期 ===
-    STEP_STARTED = "STEP_STARTED"        # 步骤开始（Think/Act/Observe/Reflect）
-    STEP_FINISHED = "STEP_FINISHED"      # 步骤完成
+    STEP_STARTED = "STEP_STARTED"  # 步骤开始（Think/Act/Observe/Reflect）
+    STEP_FINISHED = "STEP_FINISHED"  # 步骤完成
 
     # === 文本消息流 ===
-    TEXT_MESSAGE_START = "TEXT_MESSAGE_START"      # 文本消息开始
+    TEXT_MESSAGE_START = "TEXT_MESSAGE_START"  # 文本消息开始
     TEXT_MESSAGE_CONTENT = "TEXT_MESSAGE_CONTENT"  # 文本消息内容（增量）
-    TEXT_MESSAGE_END = "TEXT_MESSAGE_END"          # 文本消息结束
+    TEXT_MESSAGE_END = "TEXT_MESSAGE_END"  # 文本消息结束
 
     # === 工具调用流 ===
-    TOOL_CALL_START = "TOOL_CALL_START"        # 工具调用开始
-    TOOL_CALL_ARGS = "TOOL_CALL_ARGS"          # 工具调用参数（增量）
-    TOOL_CALL_END = "TOOL_CALL_END"            # 工具调用结束
+    TOOL_CALL_START = "TOOL_CALL_START"  # 工具调用开始
+    TOOL_CALL_ARGS = "TOOL_CALL_ARGS"  # 工具调用参数（增量）
+    TOOL_CALL_END = "TOOL_CALL_END"  # 工具调用结束
 
     # === 状态同步 ===
-    STATE_SNAPSHOT = "STATE_SNAPSHOT"    # 完整状态快照
-    STATE_DELTA = "STATE_DELTA"         # 增量状态更新
+    STATE_SNAPSHOT = "STATE_SNAPSHOT"  # 完整状态快照
+    STATE_DELTA = "STATE_DELTA"  # 增量状态更新
 
     # === 自定义扩展 ===
-    CUSTOM = "CUSTOM"                    # 自定义事件
+    CUSTOM = "CUSTOM"  # 自定义事件
 
     # === OpenAgent 扩展事件 ===
-    PLAN_UPDATE = "PLAN_UPDATE"          # 计划更新
-    SANDBOX_STATUS = "SANDBOX_STATUS"    # 沙箱状态变更
+    PLAN_UPDATE = "PLAN_UPDATE"  # 计划更新
+    SANDBOX_STATUS = "SANDBOX_STATUS"  # 沙箱状态变更
 
 
 @dataclass
@@ -74,6 +74,7 @@ class AGUIEvent:
     def to_sse(self) -> str:
         """转换为 SSE 格式字符串."""
         import json
+
         data = json.dumps(self.to_dict(), ensure_ascii=False)
         return f"event: {self.type.value}\ndata: {data}\n\n"
 
@@ -141,9 +142,7 @@ class AGUIEventBuilder:
         )
 
     @staticmethod
-    def tool_call_start(
-        tool_call_id: str, tool_name: str, parent_message_id: str = ""
-    ) -> AGUIEvent:
+    def tool_call_start(tool_call_id: str, tool_name: str, parent_message_id: str = "") -> AGUIEvent:
         return AGUIEvent(
             type=AGUIEventType.TOOL_CALL_START,
             data={
@@ -183,9 +182,7 @@ class AGUIEventBuilder:
         )
 
     @staticmethod
-    def plan_update(
-        steps: list[dict], current_step: int = 0, status: str = "running"
-    ) -> AGUIEvent:
+    def plan_update(steps: list[dict], current_step: int = 0, status: str = "running") -> AGUIEvent:
         return AGUIEvent(
             type=AGUIEventType.PLAN_UPDATE,
             data={
@@ -196,9 +193,7 @@ class AGUIEventBuilder:
         )
 
     @staticmethod
-    def sandbox_status(
-        session_id: str, status: str, sandbox_type: str = "docker"
-    ) -> AGUIEvent:
+    def sandbox_status(session_id: str, status: str, sandbox_type: str = "docker") -> AGUIEvent:
         return AGUIEvent(
             type=AGUIEventType.SANDBOX_STATUS,
             data={

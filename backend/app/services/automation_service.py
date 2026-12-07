@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 
 class TriggerType(str, Enum):
     """触发器类型."""
+
     WEBHOOK = "webhook"
     SCHEDULE = "schedule"
     EVENT = "event"
@@ -26,6 +27,7 @@ class TriggerType(str, Enum):
 
 class WebhookEvent(str, Enum):
     """Webhook 事件类型."""
+
     PUSH = "push"
     PULL_REQUEST = "pull_request"
     ISSUE = "issue"
@@ -37,6 +39,7 @@ class WebhookEvent(str, Enum):
 @dataclass
 class AutomationRule:
     """自动化规则."""
+
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     name: str = ""
     description: str = ""
@@ -54,7 +57,7 @@ class AutomationRule:
             "name": self.name,
             "description": self.description,
             "enabled": self.enabled,
-            "trigger_type": self.trigger_type.value if hasattr(self.trigger_type, 'value') else str(self.trigger_type),
+            "trigger_type": self.trigger_type.value if hasattr(self.trigger_type, "value") else str(self.trigger_type),
             "trigger_config": self.trigger_config,
             "conditions": self.conditions,
             "actions": self.actions,
@@ -77,6 +80,7 @@ class AutomationRule:
                 return False
             if operator == "regex":
                 import re
+
                 if not re.search(str(value), str(actual)):
                     return False
         return True
@@ -85,6 +89,7 @@ class AutomationRule:
 @dataclass
 class Schedule:
     """定时任务."""
+
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     name: str = ""
     cron: str = "0 9 * * 1-5"  # 默认工作日 9:00
@@ -198,11 +203,13 @@ class AutomationService:
 
     async def handle_webhook(self, event_type: str, payload: dict) -> dict:
         """处理传入的 Webhook 事件."""
-        self._webhook_history.append({
-            "event_type": event_type,
-            "payload_summary": str(payload)[:500],
-            "received_at": datetime.utcnow().isoformat(),
-        })
+        self._webhook_history.append(
+            {
+                "event_type": event_type,
+                "payload_summary": str(payload)[:500],
+                "received_at": datetime.utcnow().isoformat(),
+            }
+        )
 
         triggered = []
         for rule in self._rules.values():

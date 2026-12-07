@@ -7,8 +7,8 @@
 - 热路径分析（被最多函数调用的核心函数）
 """
 
-import re
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -19,8 +19,8 @@ logger = logging.getLogger(__name__)
 class CallEdge:
     """调用边."""
 
-    caller: str       # 调用者 (file:function)
-    callee: str       # 被调用者 (函数名)
+    caller: str  # 调用者 (file:function)
+    callee: str  # 被调用者 (函数名)
     call_type: str = "direct"  # direct / indirect / dynamic
     line: int = 0
 
@@ -41,7 +41,7 @@ class FunctionNode:
     file_path: str
     start_line: int
     end_line: int
-    calls: list[str] = field(default_factory=list)     # 调用了哪些函数
+    calls: list[str] = field(default_factory=list)  # 调用了哪些函数
     called_by: list[str] = field(default_factory=list)  # 被哪些函数调用
 
     def to_dict(self) -> dict:
@@ -59,9 +59,7 @@ class FunctionNode:
 
 # 函数定义正则模式
 _FUNC_PATTERNS = {
-    "python": re.compile(
-        r"^(?:async\s+)?def\s+(\w+)\s*\(", re.MULTILINE
-    ),
+    "python": re.compile(r"^(?:async\s+)?def\s+(\w+)\s*\(", re.MULTILINE),
     "javascript": re.compile(
         r"(?:function\s+(\w+)\s*\(|(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?(?:function|\())",
         re.MULTILINE,
@@ -82,14 +80,63 @@ _CALL_PATTERN = re.compile(r"\b(\w+)\s*\(")
 
 # 排除的内置函数/关键字
 _BUILTIN_EXCLUDES = {
-    "if", "for", "while", "return", "print", "len", "range", "str", "int",
-    "float", "bool", "list", "dict", "set", "tuple", "type", "isinstance",
-    "super", "self", "cls", "None", "True", "False", "import", "from",
-    "class", "def", "async", "await", "try", "except", "finally", "with",
-    "raise", "yield", "assert", "pass", "break", "continue", "del",
-    "new", "var", "let", "const", "function", "catch", "throw",
-    "switch", "case", "default", "void", "null", "undefined",
-    "console", "require", "module", "exports",
+    "if",
+    "for",
+    "while",
+    "return",
+    "print",
+    "len",
+    "range",
+    "str",
+    "int",
+    "float",
+    "bool",
+    "list",
+    "dict",
+    "set",
+    "tuple",
+    "type",
+    "isinstance",
+    "super",
+    "self",
+    "cls",
+    "None",
+    "True",
+    "False",
+    "import",
+    "from",
+    "class",
+    "def",
+    "async",
+    "await",
+    "try",
+    "except",
+    "finally",
+    "with",
+    "raise",
+    "yield",
+    "assert",
+    "pass",
+    "break",
+    "continue",
+    "del",
+    "new",
+    "var",
+    "let",
+    "const",
+    "function",
+    "catch",
+    "throw",
+    "switch",
+    "case",
+    "default",
+    "void",
+    "null",
+    "undefined",
+    "console",
+    "require",
+    "module",
+    "exports",
 }
 
 # 语言扩展名映射
@@ -139,11 +186,7 @@ class CallGraph:
         uncalled = all_func_names - called_funcs
         # 排除 main/init 等入口函数
         uncalled = {
-            f for f in uncalled
-            if not any(
-                k in f.lower()
-                for k in ("main", "__init__", "test_", "setup", "teardown")
-            )
+            f for f in uncalled if not any(k in f.lower() for k in ("main", "__init__", "test_", "setup", "teardown"))
         }
 
         return {
@@ -161,8 +204,14 @@ class CallGraph:
     def _scan_definitions(self, root: Path) -> None:
         """扫描所有函数定义."""
         ignore_dirs = {
-            ".git", "node_modules", "__pycache__", ".venv",
-            "dist", "build", "vendor", ".next",
+            ".git",
+            "node_modules",
+            "__pycache__",
+            ".venv",
+            "dist",
+            "build",
+            "vendor",
+            ".next",
         }
 
         for fpath in root.rglob("*"):
@@ -189,13 +238,11 @@ class CallGraph:
             lines = code.split("\n")
 
             for match in pattern.finditer(code):
-                name = match.group(1) or (
-                    match.group(2) if match.lastindex and match.lastindex >= 2 else None
-                )
+                name = match.group(1) or (match.group(2) if match.lastindex and match.lastindex >= 2 else None)
                 if not name or name in _BUILTIN_EXCLUDES:
                     continue
 
-                start_line = code[:match.start()].count("\n") + 1
+                start_line = code[: match.start()].count("\n") + 1
                 end_line = min(start_line + 50, len(lines))
 
                 key = f"{rel_path}:{name}"
@@ -208,9 +255,7 @@ class CallGraph:
 
     def _analyze_calls(self, root: Path) -> None:
         """分析调用关系."""
-        known_names = {
-            fn.name for fn in self._functions.values()
-        }
+        known_names = {fn.name for fn in self._functions.values()}
 
         for key, func_node in self._functions.items():
             fpath = root / func_node.file_path
@@ -220,9 +265,7 @@ class CallGraph:
                 continue
 
             lines = code.split("\n")
-            func_body = "\n".join(
-                lines[func_node.start_line - 1 : func_node.end_line]
-            )
+            func_body = "\n".join(lines[func_node.start_line - 1 : func_node.end_line])
 
             for match in _CALL_PATTERN.finditer(func_body):
                 callee = match.group(1)
@@ -233,7 +276,7 @@ class CallGraph:
                 if callee not in known_names:
                     continue
 
-                line = func_node.start_line + func_body[:match.start()].count("\n")
+                line = func_node.start_line + func_body[: match.start()].count("\n")
                 edge = CallEdge(
                     caller=key,
                     callee=callee,

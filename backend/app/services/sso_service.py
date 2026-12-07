@@ -6,9 +6,8 @@ Phase 2: 接入实际 IdP (Okta / Azure AD / Google Workspace)。
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Optional
 
 
 class SSOProvider(Enum):
@@ -43,14 +42,14 @@ class SSOConfig:
     domain_whitelist: list = field(default_factory=list)
     auto_provision: bool = True
     default_role: str = "member"
-    attribute_mapping: dict = field(default_factory=lambda: {
-        "email": "email",
-        "name": "displayName",
-        "groups": "memberOf",
-    })
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    attribute_mapping: dict = field(
+        default_factory=lambda: {
+            "email": "email",
+            "name": "displayName",
+            "groups": "memberOf",
+        }
     )
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 @dataclass
@@ -63,9 +62,7 @@ class SSOSession:
     provider: str = ""
     token: str = ""
     expires_at: str = ""
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class SSOService:
@@ -95,7 +92,7 @@ class SSOService:
         self._configs[cfg.id] = cfg
         return cfg
 
-    def get_config(self, config_id: str) -> Optional[dict]:
+    def get_config(self, config_id: str) -> dict | None:
         c = self._configs.get(config_id)
         if not c:
             return None
@@ -120,13 +117,15 @@ class SSOService:
         for c in self._configs.values():
             if org_id and c.org_id != org_id:
                 continue
-            results.append({
-                "id": c.id,
-                "provider": c.provider.value,
-                "name": c.name,
-                "status": c.status.value,
-                "created_at": c.created_at,
-            })
+            results.append(
+                {
+                    "id": c.id,
+                    "provider": c.provider.value,
+                    "name": c.name,
+                    "status": c.status.value,
+                    "created_at": c.created_at,
+                }
+            )
         return results
 
     def activate(self, config_id: str) -> bool:
@@ -156,7 +155,7 @@ class SSOService:
             "message": "Connection test successful (simulated)",
         }
 
-    def initiate_login(self, config_id: str) -> Optional[dict]:
+    def initiate_login(self, config_id: str) -> dict | None:
         c = self._configs.get(config_id)
         if not c or c.status != SSOStatus.active:
             return None
@@ -174,7 +173,7 @@ class SSOService:
             }
         return None
 
-    def handle_callback(self, config_id: str, code: str = "", saml_response: str = "") -> Optional[SSOSession]:
+    def handle_callback(self, config_id: str, code: str = "", saml_response: str = "") -> SSOSession | None:
         c = self._configs.get(config_id)
         if not c:
             return None

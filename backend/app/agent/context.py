@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 # tiktoken 可选依赖
 try:
     import tiktoken
+
     _encoder = tiktoken.get_encoding("cl100k_base")
 except ImportError:
     _encoder = None
@@ -104,6 +105,7 @@ class ContextManager:
         tool_tokens = 0
         if tools:
             import json
+
             tool_tokens = count_tokens(json.dumps(tools))
 
         budget = self.available_tokens - system_tokens - tool_tokens
@@ -121,9 +123,7 @@ class ContextManager:
 
         return [system_msg] + selected
 
-    def summarize_if_needed(
-        self, history: list[dict[str, Any]], threshold: int = 50
-    ) -> list[dict[str, Any]]:
+    def summarize_if_needed(self, history: list[dict[str, Any]], threshold: int = 50) -> list[dict[str, Any]]:
         """如果消息数超过阈值，压缩早期消息为摘要.
 
         简单实现：保留最近 threshold 条消息，更早的消息合并为摘要。

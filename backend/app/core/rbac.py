@@ -5,10 +5,8 @@
 
 import logging
 from enum import Enum
-from functools import wraps
-from typing import Any, Callable
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.auth import Role, verify_token
@@ -20,6 +18,7 @@ security = HTTPBearer(auto_error=False)
 
 class Permission(str, Enum):
     """细粒度权限."""
+
     SESSION_CREATE = "session:create"
     SESSION_READ = "session:read"
     SESSION_DELETE = "session:delete"
@@ -90,6 +89,7 @@ async def get_current_user_required(
 
 def require_permission(*permissions: Permission):
     """权限检查依赖注入."""
+
     async def _check(
         user: dict = Depends(get_current_user_required),
     ) -> dict:
@@ -102,6 +102,7 @@ def require_permission(*permissions: Permission):
                     detail=f"权限不足: 需要 {perm.value}",
                 )
         return user
+
     return _check
 
 
@@ -119,4 +120,5 @@ def require_role(min_role: Role):
                 detail=f"需要 {min_role.value} 角色或更高",
             )
         return user
+
     return _check

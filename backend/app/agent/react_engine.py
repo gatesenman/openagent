@@ -4,14 +4,14 @@
 所有工具调用都通过沙箱虚拟环境执行。
 """
 
-import asyncio
 import json
 import logging
 import time
 import uuid
-from typing import Any, AsyncIterator
+from collections.abc import AsyncIterator
+from typing import Any
 
-from app.agent.context import ContextManager, count_tokens
+from app.agent.context import ContextManager
 from app.agent.tools.base import BaseTool, ToolResult
 from app.agent.tools.file_ops import FileReadTool, FileWriteTool
 from app.agent.tools.git_ops import GitOpsTool
@@ -114,9 +114,7 @@ class ReactEngine:
         tool_defs = [t.to_openai_function() for t in self.tools]
 
         # 构建上下文
-        context_messages = self.context_manager.build_messages(
-            messages, tools=tool_defs, language=self.language
-        )
+        context_messages = self.context_manager.build_messages(messages, tools=tool_defs, language=self.language)
 
         iteration = 0
         self._consecutive_errors = 0
@@ -187,13 +185,9 @@ class ReactEngine:
                 # 验证工具调用
                 tool = self.tool_map.get(tool_name)
                 if not tool:
-                    result = ToolResult(
-                        success=False, output="", error=f"未知工具: {tool_name}"
-                    )
+                    result = ToolResult(success=False, output="", error=f"未知工具: {tool_name}")
                 else:
-                    validation = self.validator.validate_tool_call(
-                        tool_name, tool_args, tool.parameters
-                    )
+                    validation = self.validator.validate_tool_call(tool_name, tool_args, tool.parameters)
                     if not validation.valid:
                         result = ToolResult(
                             success=False,
@@ -206,9 +200,7 @@ class ReactEngine:
                             result = await tool.execute(self.sandbox, tool_args)
                         except Exception as e:
                             logger.error("工具执行异常: %s - %s", tool_name, e)
-                            result = ToolResult(
-                                success=False, output="", error=str(e)
-                            )
+                            result = ToolResult(success=False, output="", error=str(e))
 
                 # === OBSERVE: 记录结果 ===
                 yield AgentEvent(
@@ -255,9 +247,7 @@ class ReactEngine:
             session_id=session_id,
         )
 
-    async def _call_llm(
-        self, messages: list[dict], tools: list[dict]
-    ) -> dict[str, Any]:
+    async def _call_llm(self, messages: list[dict], tools: list[dict]) -> dict[str, Any]:
         """调用 LLM.
 
         如果没有配置 LLM client，返回模拟响应。

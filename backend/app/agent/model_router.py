@@ -9,22 +9,23 @@
 
 import logging
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 
 logger = logging.getLogger(__name__)
 
 
 class TaskComplexity(str, Enum):
-    SIMPLE = "simple"    # 改变量名、加注释
-    MEDIUM = "medium"    # 写函数、修 bug
+    SIMPLE = "simple"  # 改变量名、加注释
+    MEDIUM = "medium"  # 写函数、修 bug
     COMPLEX = "complex"  # 重构模块、设计架构
-    CRITICAL = "critical" # 安全修复、性能优化
+    CRITICAL = "critical"  # 安全修复、性能优化
 
 
 @dataclass
 class ModelInfo:
     """模型信息."""
+
     id: str
     provider: str
     name: str
@@ -41,22 +42,66 @@ class ModelInfo:
 
 # 默认模型配置
 DEFAULT_MODELS: list[ModelInfo] = [
-    ModelInfo("gpt-4o-mini", "openai", "GPT-4o Mini", "fast",
-             cost_per_1k_input=0.00015, cost_per_1k_output=0.0006, avg_latency_ms=500),
-    ModelInfo("deepseek-chat", "deepseek", "DeepSeek Chat", "fast",
-             cost_per_1k_input=0.00014, cost_per_1k_output=0.00028, avg_latency_ms=800),
-    ModelInfo("gpt-4o", "openai", "GPT-4o", "agent",
-             cost_per_1k_input=0.0025, cost_per_1k_output=0.01, avg_latency_ms=1500),
-    ModelInfo("deepseek-coder", "deepseek", "DeepSeek Coder", "agent",
-             cost_per_1k_input=0.00014, cost_per_1k_output=0.00028, avg_latency_ms=1000),
-    ModelInfo("qwen-plus", "qwen", "Qwen Plus", "agent",
-             cost_per_1k_input=0.0004, cost_per_1k_output=0.0012, avg_latency_ms=1200),
-    ModelInfo("claude-sonnet-4", "claude", "Claude Sonnet 4", "strong",
-             cost_per_1k_input=0.003, cost_per_1k_output=0.015, avg_latency_ms=2000),
-    ModelInfo("gpt-4.1", "openai", "GPT-4.1", "strong",
-             cost_per_1k_input=0.002, cost_per_1k_output=0.008, avg_latency_ms=2500),
-    ModelInfo("deepseek-reasoner", "deepseek", "DeepSeek R1", "strong",
-             cost_per_1k_input=0.00055, cost_per_1k_output=0.0022, avg_latency_ms=3000),
+    ModelInfo(
+        "gpt-4o-mini",
+        "openai",
+        "GPT-4o Mini",
+        "fast",
+        cost_per_1k_input=0.00015,
+        cost_per_1k_output=0.0006,
+        avg_latency_ms=500,
+    ),
+    ModelInfo(
+        "deepseek-chat",
+        "deepseek",
+        "DeepSeek Chat",
+        "fast",
+        cost_per_1k_input=0.00014,
+        cost_per_1k_output=0.00028,
+        avg_latency_ms=800,
+    ),
+    ModelInfo(
+        "gpt-4o", "openai", "GPT-4o", "agent", cost_per_1k_input=0.0025, cost_per_1k_output=0.01, avg_latency_ms=1500
+    ),
+    ModelInfo(
+        "deepseek-coder",
+        "deepseek",
+        "DeepSeek Coder",
+        "agent",
+        cost_per_1k_input=0.00014,
+        cost_per_1k_output=0.00028,
+        avg_latency_ms=1000,
+    ),
+    ModelInfo(
+        "qwen-plus",
+        "qwen",
+        "Qwen Plus",
+        "agent",
+        cost_per_1k_input=0.0004,
+        cost_per_1k_output=0.0012,
+        avg_latency_ms=1200,
+    ),
+    ModelInfo(
+        "claude-sonnet-4",
+        "claude",
+        "Claude Sonnet 4",
+        "strong",
+        cost_per_1k_input=0.003,
+        cost_per_1k_output=0.015,
+        avg_latency_ms=2000,
+    ),
+    ModelInfo(
+        "gpt-4.1", "openai", "GPT-4.1", "strong", cost_per_1k_input=0.002, cost_per_1k_output=0.008, avg_latency_ms=2500
+    ),
+    ModelInfo(
+        "deepseek-reasoner",
+        "deepseek",
+        "DeepSeek R1",
+        "strong",
+        cost_per_1k_input=0.00055,
+        cost_per_1k_output=0.0022,
+        avg_latency_ms=3000,
+    ),
 ]
 
 
@@ -74,18 +119,39 @@ class ModelRouter:
 
         # 简单任务关键词
         simple_keywords = [
-            "rename", "改名", "重命名", "add comment", "加注释",
-            "fix typo", "修改文案", "update text", "change string",
+            "rename",
+            "改名",
+            "重命名",
+            "add comment",
+            "加注释",
+            "fix typo",
+            "修改文案",
+            "update text",
+            "change string",
         ]
         # 复杂任务关键词
         complex_keywords = [
-            "refactor", "重构", "redesign", "架构", "migrate",
-            "迁移", "implement", "实现", "全面", "系统",
+            "refactor",
+            "重构",
+            "redesign",
+            "架构",
+            "migrate",
+            "迁移",
+            "implement",
+            "实现",
+            "全面",
+            "系统",
         ]
         # 关键任务关键词
         critical_keywords = [
-            "security", "安全", "vulnerability", "漏洞",
-            "performance", "性能", "critical", "紧急",
+            "security",
+            "安全",
+            "vulnerability",
+            "漏洞",
+            "performance",
+            "性能",
+            "critical",
+            "紧急",
         ]
 
         if any(kw in desc_lower for kw in critical_keywords):
@@ -116,10 +182,7 @@ class ModelRouter:
         target_tier = tier_map[complexity]
 
         # 筛选可用模型
-        candidates = [
-            m for m in self._models.values()
-            if m.tier == target_tier and m.is_available
-        ]
+        candidates = [m for m in self._models.values() if m.tier == target_tier and m.is_available]
 
         # 如果目标 tier 没有可用模型，尝试降级
         if not candidates:
@@ -134,9 +197,7 @@ class ModelRouter:
 
         # 优先匹配 provider
         if preferred_provider:
-            provider_match = [
-                m for m in candidates if m.provider == preferred_provider
-            ]
+            provider_match = [m for m in candidates if m.provider == preferred_provider]
             if provider_match:
                 candidates = provider_match
 
@@ -146,7 +207,10 @@ class ModelRouter:
 
         logger.info(
             "模型路由: complexity=%s → model=%s (tier=%s, cost=$%.4f/1K)",
-            complexity.value, selected.id, selected.tier, selected.cost_per_1k_input,
+            complexity.value,
+            selected.id,
+            selected.tier,
+            selected.cost_per_1k_input,
         )
         return selected
 
@@ -171,18 +235,17 @@ class ModelRouter:
             return
 
         model.failure_count = 0  # 重置失败计数
-        cost = (
-            (input_tokens / 1000) * model.cost_per_1k_input
-            + (output_tokens / 1000) * model.cost_per_1k_output
-        )
+        cost = (input_tokens / 1000) * model.cost_per_1k_input + (output_tokens / 1000) * model.cost_per_1k_output
         self._total_cost += cost
-        self._usage_log.append({
-            "model": model_id,
-            "input_tokens": input_tokens,
-            "output_tokens": output_tokens,
-            "cost": cost,
-            "timestamp": time.time(),
-        })
+        self._usage_log.append(
+            {
+                "model": model_id,
+                "input_tokens": input_tokens,
+                "output_tokens": output_tokens,
+                "cost": cost,
+                "timestamp": time.time(),
+            }
+        )
 
     def estimate_cost(self, task_description: str, estimated_tokens: int = 5000) -> dict:
         """预估任务成本."""
@@ -209,8 +272,7 @@ class ModelRouter:
             "total_calls": len(self._usage_log),
             "model_usage": model_usage,
             "available_models": [
-                {"id": m.id, "tier": m.tier, "available": m.is_available}
-                for m in self._models.values()
+                {"id": m.id, "tier": m.tier, "available": m.is_available} for m in self._models.values()
             ],
         }
 

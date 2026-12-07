@@ -5,10 +5,7 @@
 """
 
 import logging
-import os
 from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any
 
 from app.sandbox.base import BaseSandbox
 
@@ -18,6 +15,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class GitDiffEntry:
     """Git diff 条目."""
+
     path: str
     status: str  # added / modified / deleted / renamed
     additions: int = 0
@@ -28,6 +26,7 @@ class GitDiffEntry:
 @dataclass
 class GitLogEntry:
     """Git log 条目."""
+
     sha: str
     short_sha: str
     message: str
@@ -39,6 +38,7 @@ class GitLogEntry:
 @dataclass
 class GitStatus:
     """Git status."""
+
     branch: str
     clean: bool
     staged: list[str] = field(default_factory=list)
@@ -63,7 +63,7 @@ class GitService:
         depth: int | None = None,
     ) -> dict:
         """克隆仓库到沙箱工作区."""
-        cmd = f"git clone"
+        cmd = "git clone"
         if branch:
             cmd += f" -b {branch}"
         if depth:
@@ -82,12 +82,8 @@ class GitService:
 
     async def status(self, sandbox: BaseSandbox, repo_dir: str = "workspace") -> GitStatus:
         """获取 Git 状态."""
-        branch_result = await sandbox.exec(
-            f"cd {repo_dir} && git branch --show-current"
-        )
-        status_result = await sandbox.exec(
-            f"cd {repo_dir} && git status --porcelain"
-        )
+        branch_result = await sandbox.exec(f"cd {repo_dir} && git branch --show-current")
+        status_result = await sandbox.exec(f"cd {repo_dir} && git status --porcelain")
 
         staged, modified, untracked = [], [], []
         for line in status_result.stdout.strip().split("\n"):
@@ -135,10 +131,14 @@ class GitService:
                 delete = int(parts[1]) if parts[1] != "-" else 0
                 path = parts[2]
                 status = "modified"
-                entries.append(GitDiffEntry(
-                    path=path, status=status,
-                    additions=add, deletions=delete,
-                ))
+                entries.append(
+                    GitDiffEntry(
+                        path=path,
+                        status=status,
+                        additions=add,
+                        deletions=delete,
+                    )
+                )
         return entries
 
     async def commit(
@@ -152,9 +152,7 @@ class GitService:
         if add_all:
             await sandbox.exec(f"cd {repo_dir} && git add -A")
 
-        result = await sandbox.exec(
-            f'cd {repo_dir} && git commit -m "{message}"'
-        )
+        result = await sandbox.exec(f'cd {repo_dir} && git commit -m "{message}"')
         logger.info("Git commit: %s (exit=%d)", message[:50], result.exit_code)
         return {
             "success": result.exit_code == 0,
@@ -188,19 +186,22 @@ class GitService:
     ) -> list[GitLogEntry]:
         """获取 Git log."""
         fmt = "%H|%h|%s|%an|%ai"
-        result = await sandbox.exec(
-            f'cd {repo_dir} && git log --format="{fmt}" -n {limit}'
-        )
+        result = await sandbox.exec(f'cd {repo_dir} && git log --format="{fmt}" -n {limit}')
         entries = []
         for line in result.stdout.strip().split("\n"):
             if not line or "|" not in line:
                 continue
             parts = line.split("|", 4)
             if len(parts) >= 5:
-                entries.append(GitLogEntry(
-                    sha=parts[0], short_sha=parts[1],
-                    message=parts[2], author=parts[3], date=parts[4],
-                ))
+                entries.append(
+                    GitLogEntry(
+                        sha=parts[0],
+                        short_sha=parts[1],
+                        message=parts[2],
+                        author=parts[3],
+                        date=parts[4],
+                    )
+                )
         return entries
 
     async def branch(
@@ -212,9 +213,7 @@ class GitService:
     ) -> dict:
         """创建并切换分支."""
         flag = "-b" if checkout else ""
-        result = await sandbox.exec(
-            f"cd {repo_dir} && git checkout {flag} {name}"
-        )
+        result = await sandbox.exec(f"cd {repo_dir} && git checkout {flag} {name}")
         return {
             "success": result.exit_code == 0,
             "branch": name,

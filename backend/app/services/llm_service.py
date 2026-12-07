@@ -5,8 +5,9 @@
 """
 
 import logging
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from typing import Any, AsyncIterator
+from typing import Any
 
 from app.core.config import settings
 
@@ -39,6 +40,7 @@ MODEL_PROVIDERS: dict[str, dict[str, str]] = {
 @dataclass
 class LLMResponse:
     """LLM 响应."""
+
     content: str
     tool_calls: list[dict] | None = None
     usage: dict | None = None
@@ -66,6 +68,7 @@ class LLMService:
         if cache_key not in self._clients:
             try:
                 from openai import AsyncOpenAI
+
                 api_key = settings.LLM_API_KEY or "sk-placeholder"
                 self._clients[cache_key] = AsyncOpenAI(
                     api_key=api_key,
@@ -188,9 +191,7 @@ class LLMService:
             logger.error("LLM 流式调用失败 [%s]: %s", model, e)
             yield {"type": "error", "error": str(e)}
 
-    def _mock_response(
-        self, messages: list[dict], model: str, error: str = ""
-    ) -> LLMResponse:
+    def _mock_response(self, messages: list[dict], model: str, error: str = "") -> LLMResponse:
         """Mock 响应（无 API key 时）."""
         last_user = ""
         for m in reversed(messages):

@@ -8,7 +8,6 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Optional
 
 
 class RiskLevel(str, Enum):
@@ -241,14 +240,17 @@ class SecurityService:
             total_checks=len(checks),
             passed=sum(1 for c in checks if c.passed),
             failed=sum(1 for c in checks if not c.passed),
-            checks=[{
-                "id": c.id,
-                "name": c.name,
-                "owasp_ref": c.owasp_ref,
-                "risk_level": c.risk_level.value,
-                "passed": c.passed,
-                "details": c.details,
-            } for c in checks],
+            checks=[
+                {
+                    "id": c.id,
+                    "name": c.name,
+                    "owasp_ref": c.owasp_ref,
+                    "risk_level": c.risk_level.value,
+                    "passed": c.passed,
+                    "details": c.details,
+                }
+                for c in checks
+            ],
         )
         # risk score: 0-100
         weight = {"critical": 40, "high": 25, "medium": 15, "low": 5}
@@ -258,13 +260,16 @@ class SecurityService:
         return report
 
     def get_owasp_rules(self) -> list[dict]:
-        return [{
-            "id": r["id"],
-            "name": r["name"],
-            "owasp_ref": r["owasp_ref"],
-            "description": r["description"],
-            "pattern_count": len(r["patterns"]),
-        } for r in OWASP_RULES]
+        return [
+            {
+                "id": r["id"],
+                "name": r["name"],
+                "owasp_ref": r["owasp_ref"],
+                "description": r["description"],
+                "pattern_count": len(r["patterns"]),
+            }
+            for r in OWASP_RULES
+        ]
 
 
 security_service = SecurityService()

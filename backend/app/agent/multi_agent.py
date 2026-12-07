@@ -10,7 +10,7 @@ Implements the Coordinator pattern from planning docs:
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
@@ -51,9 +51,7 @@ class AgentMessage:
     message_type: str = "info"  # info, request, response, alert, conflict
     content: str = ""
     data: dict[str, Any] = field(default_factory=dict)
-    timestamp: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    timestamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 @dataclass
@@ -69,9 +67,7 @@ class SubTask:
     files_involved: list[str] = field(default_factory=list)
     result: dict[str, Any] = field(default_factory=dict)
     error: str = ""
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     completed_at: str = ""
 
 
@@ -85,9 +81,7 @@ class CollaborationSession:
     tasks: list[SubTask] = field(default_factory=list)
     messages: list[AgentMessage] = field(default_factory=list)
     conflicts: list[dict[str, Any]] = field(default_factory=list)
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class MultiAgentCoordinator:
@@ -119,9 +113,7 @@ class MultiAgentCoordinator:
         self._sessions[session_id] = session
         return session
 
-    def decompose_task(
-        self, session_id: str, task_description: str
-    ) -> list[SubTask]:
+    def decompose_task(self, session_id: str, task_description: str) -> list[SubTask]:
         """Decompose a user task into sub-tasks for different agents.
 
         In production: uses LLM to analyze task and create sub-tasks
@@ -159,9 +151,7 @@ class MultiAgentCoordinator:
         session.tasks.extend(tasks)
         return tasks
 
-    def assign_task(
-        self, session_id: str, task_id: str, agent_role: AgentRole
-    ) -> SubTask | None:
+    def assign_task(self, session_id: str, task_id: str, agent_role: AgentRole) -> SubTask | None:
         """Assign a sub-task to a specific agent role."""
         session = self._sessions.get(session_id)
         if not session:
@@ -195,7 +185,7 @@ class MultiAgentCoordinator:
                 if error:
                     task.error = error
                 if status == TaskStatus.COMPLETED:
-                    task.completed_at = datetime.now(timezone.utc).isoformat()
+                    task.completed_at = datetime.now(UTC).isoformat()
                 return task
         return None
 
@@ -241,14 +231,12 @@ class MultiAgentCoordinator:
             "description": description,
             "agents_involved": agents_involved,
             "resolution": None,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
         session.conflicts.append(conflict)
         return conflict
 
-    def resolve_conflict(
-        self, session_id: str, conflict_id: str, resolution: str
-    ) -> bool:
+    def resolve_conflict(self, session_id: str, conflict_id: str, resolution: str) -> bool:
         """Coordinator resolves a reported conflict."""
         session = self._sessions.get(session_id)
         if not session:
@@ -266,15 +254,12 @@ class MultiAgentCoordinator:
         if not session:
             return []
 
-        completed_ids = {
-            t.task_id for t in session.tasks if t.status == TaskStatus.COMPLETED
-        }
+        completed_ids = {t.task_id for t in session.tasks if t.status == TaskStatus.COMPLETED}
 
         return [
             t
             for t in session.tasks
-            if t.status == TaskStatus.PENDING
-            and all(dep in completed_ids for dep in t.depends_on)
+            if t.status == TaskStatus.PENDING and all(dep in completed_ids for dep in t.depends_on)
         ]
 
     def compensate_failure(self, session_id: str, failed_task_id: str) -> list[str]:
@@ -306,18 +291,14 @@ class MultiAgentCoordinator:
 
         status_counts: dict[str, int] = {}
         for task in session.tasks:
-            status_counts[task.status.value] = (
-                status_counts.get(task.status.value, 0) + 1
-            )
+            status_counts[task.status.value] = status_counts.get(task.status.value, 0) + 1
 
         return {
             "session_id": session_id,
             "total_tasks": len(session.tasks),
             "status_counts": status_counts,
             "total_messages": len(session.messages),
-            "unresolved_conflicts": sum(
-                1 for c in session.conflicts if not c.get("resolution")
-            ),
+            "unresolved_conflicts": sum(1 for c in session.conflicts if not c.get("resolution")),
             "agents": {k: v.value for k, v in session.agents.items()},
         }
 

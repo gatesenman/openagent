@@ -34,6 +34,7 @@ class PipelineStatus(str, Enum):
 @dataclass
 class PipelineStep:
     """流水线步骤."""
+
     name: str = ""
     status: PipelineStatus = PipelineStatus.PENDING
     command: str = ""
@@ -45,6 +46,7 @@ class PipelineStep:
 @dataclass
 class Pipeline:
     """CI/CD 流水线."""
+
     id: str = ""
     session_id: str = ""
     provider: CIProvider = CIProvider.GITHUB_ACTIONS
@@ -112,10 +114,12 @@ class CICDService:
         # 使用模板创建步骤
         if template and template in self._templates:
             for step_def in self._templates[template]:
-                pipeline.steps.append(PipelineStep(
-                    name=step_def["name"],
-                    command=step_def["command"],
-                ))
+                pipeline.steps.append(
+                    PipelineStep(
+                        name=step_def["name"],
+                        command=step_def["command"],
+                    )
+                )
 
         self._pipelines[pipeline.id] = pipeline
         return pipeline
@@ -139,10 +143,7 @@ class CICDService:
         pipeline.completed_at = time.time()
         return pipeline
 
-    def update_step(
-        self, pipeline_id: str, step_name: str,
-        status: str, output: str = "", exit_code: int = 0
-    ) -> bool:
+    def update_step(self, pipeline_id: str, step_name: str, status: str, output: str = "", exit_code: int = 0) -> bool:
         """更新步骤状态."""
         pipeline = self._pipelines.get(pipeline_id)
         if not pipeline:
@@ -190,13 +191,15 @@ class CICDService:
         for p in self._pipelines.values():
             if session_id and p.session_id != session_id:
                 continue
-            results.append({
-                "id": p.id,
-                "status": p.status.value,
-                "provider": p.provider.value,
-                "branch": p.branch,
-                "triggered_at": p.triggered_at,
-            })
+            results.append(
+                {
+                    "id": p.id,
+                    "status": p.status.value,
+                    "provider": p.provider.value,
+                    "branch": p.branch,
+                    "triggered_at": p.triggered_at,
+                }
+            )
         return results
 
     def get_templates(self) -> dict:

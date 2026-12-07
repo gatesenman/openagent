@@ -105,9 +105,7 @@ class ToolOutputGuard:
     def __init__(self) -> None:
         self._retry_counts: dict[str, int] = {}
 
-    def check(
-        self, tool_name: str, args: dict[str, Any], result: str, exit_code: int = 0
-    ) -> GuardDecision:
+    def check(self, tool_name: str, args: dict[str, Any], result: str, exit_code: int = 0) -> GuardDecision:
         """Classify tool output and determine action."""
         call_key = f"{tool_name}:{hash(str(args))}"
 

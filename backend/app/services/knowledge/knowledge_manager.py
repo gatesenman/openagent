@@ -201,10 +201,7 @@ class KnowledgeManager:
         if repo_path:
             entries = [e for e in entries if e.repo_path == repo_path or e.scope == "system"]
         if tags:
-            entries = [
-                e for e in entries
-                if any(t in e.tags for t in tags)
-            ]
+            entries = [e for e in entries if any(t in e.tags for t in tags)]
 
         return sorted(entries, key=lambda e: (not e.pinned, e.scope, e.name))
 
@@ -236,9 +233,7 @@ class KnowledgeManager:
         scored.sort(key=lambda x: x[0], reverse=True)
         return [e for _, e in scored[:top_k]]
 
-    def get_context_for_agent(
-        self, repo_path: str, task_description: str = ""
-    ) -> str:
+    def get_context_for_agent(self, repo_path: str, task_description: str = "") -> str:
         """获取 Agent 上下文知识.
 
         组合系统知识 + 仓库知识 + 用户知识，注入到 Agent 的系统提示中。
