@@ -11,7 +11,7 @@ AI 驅動的全生命周期軟體開發平臺：FastAPI 後端（Agent 引擎 + 
 > 狀態：開發中（`scaffold` 分支）。控制臺不少頁面目前展示的是前端內建的示例資料，尚未接入後端，詳見[已知問題](#已知問題)。
 
 - **Agent 引擎**（`backend/app/agent`）：ReAct 循環、任務規劃、多 Agent 編排、模型路由、上下文管理、自愈、防幻覺校驗、工具守衛、Computer Use。
-- **Agent 工具**：文件操作、Git 操作、程式碼搜索、Shell 執行。
+- **Agent 工具**：文件操作、Git 操作、程式碼搜尋、Shell 執行。
 - **沙箱**（`backend/app/sandbox`）：Docker 沙箱、本地沙箱，由沙箱管理器統一調度。
 - **協議**（`backend/app/protocols`）：JSON-RPC 2.0、MCP、AG-UI、A2A。
 - **REST API**（FastAPI，37 個路由模塊）：會話、Agent、工具、DeepWiki、CodeMap、知識庫、Playbook、認證、事件流（SSE）、分析、自動化、Git、MCP 市場、DevBox、密鑰、藍圖、技能、API Key、審計、倉庫、記憶、PR 審查、通知、工作日誌、組織、計費、批量會話、CI/CD、快照、調度、SSO、新手引導、安全、Codex 安全（SAST / SCA / 密鑰檢測 / 許可證 / IaC / SBOM）、評測、Computer Use。
@@ -43,14 +43,14 @@ AI 驅動的全生命周期軟體開發平臺：FastAPI 後端（Agent 引擎 + 
 
 *分析*
 
-![設置](docs/screenshots/settings.png)
+![設定](docs/screenshots/settings.png)
 
-*設置*
+*設定*
 
 ## 功能特色
 
 - **Agent 引擎**（`backend/app/agent`）：ReAct 循環、任務規劃、多 Agent 編排、模型路由、上下文管理、自愈、防幻覺校驗、工具守衛、Computer Use。
-- **Agent 工具**：文件操作、Git 操作、程式碼搜索、Shell 執行。
+- **Agent 工具**：文件操作、Git 操作、程式碼搜尋、Shell 執行。
 - **沙箱**（`backend/app/sandbox`）：Docker 沙箱、本地沙箱，由沙箱管理器統一調度。
 - **協議**（`backend/app/protocols`）：JSON-RPC 2.0、MCP、AG-UI、A2A。
 - **REST API**（FastAPI，37 個路由模塊）：會話、Agent、工具、DeepWiki、CodeMap、知識庫、Playbook、認證、事件流（SSE）、分析、自動化、Git、MCP 市場、DevBox、密鑰、藍圖、技能、API Key、審計、倉庫、記憶、PR 審查、通知、工作日誌、組織、計費、批量會話、CI/CD、快照、調度、SSO、新手引導、安全、Codex 安全（SAST / SCA / 密鑰檢測 / 許可證 / IaC / SBOM）、評測、Computer Use。
@@ -84,7 +84,7 @@ AI 驅動的全生命周期軟體開發平臺：FastAPI 後端（Agent 引擎 + 
 | `NEXT_PUBLIC_DEFAULT_LOCALE` | 介面預設語言（`zh`） |
 | `SECRET_KEY`、`CORS_ORIGINS` | 安全配置，生產環境務必修改 `SECRET_KEY` |
 
-重要：後端（`backend/app/core/config.py`、`services/llm_service.py`）實際讀取的是 **`LLM_API_KEY`** 和 `LLM_BASE_URL`；`.env.example` 裏按廠商區分的 `OPENAI_API_KEY`、`DEEPSEEK_API_KEY` 等後端程式碼並不讀取。請在 `.env` 中設置 `LLM_API_KEY`，否則 LLM 服務以 Mock 模式運行（返回「[Mock模式] 請配置 LLM_API_KEY …」）。
+重要：後端（`backend/app/core/config.py`、`services/llm_service.py`）實際讀取的是 **`LLM_API_KEY`** 和 `LLM_BASE_URL`；`.env.example` 裏按廠商區分的 `OPENAI_API_KEY`、`DEEPSEEK_API_KEY` 等後端程式碼並不讀取。請在 `.env` 中設定 `LLM_API_KEY`，否則 LLM 服務以 Mock 模式運行（返回「[Mock模式] 請配置 LLM_API_KEY …」）。
 
 ## 貢獻
 
