@@ -3,14 +3,15 @@
 import sys
 from pathlib import Path
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
+
+from alembic import context
 
 # 确保 backend 目录在 path 中
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.core.database import Base
-from app.models import session, user, audit_log, knowledge, tool  # noqa: F401
+from app.models import audit_log, knowledge, session, tool, user  # noqa: F401
 
 target_metadata = Base.metadata
 

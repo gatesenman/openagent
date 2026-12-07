@@ -35,10 +35,10 @@ async def codemaps_status():
     return {
         "status": "ready",
         "features": [
-            "module_analysis",    # 模块结构分析
-            "dependency_graph",   # 依赖关系图
-            "flow_generation",    # 代码流程图
-            "complexity_metrics", # 复杂度度量
+            "module_analysis",  # 模块结构分析
+            "dependency_graph",  # 依赖关系图
+            "flow_generation",  # 代码流程图
+            "complexity_metrics",  # 复杂度度量
         ],
     }
 
@@ -54,15 +54,11 @@ async def analyze_project(req: AnalyzeRequest):
         "summary": {
             "total_files": len(modules),
             "total_lines": sum(m.size_lines for m in modules),
-            "avg_complexity": (
-                round(sum(m.complexity for m in modules) / len(modules), 1)
-                if modules else 0
-            ),
+            "avg_complexity": (round(sum(m.complexity for m in modules) / len(modules), 1) if modules else 0),
             "languages": dict(
                 sorted(
                     {
-                        lang: sum(1 for m in modules if m.language == lang)
-                        for lang in set(m.language for m in modules)
+                        lang: sum(1 for m in modules if m.language == lang) for lang in set(m.language for m in modules)
                     }.items(),
                     key=lambda x: x[1],
                     reverse=True,

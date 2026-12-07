@@ -34,9 +34,9 @@ async def get_batch(batch_id: str):
 
 @router.put("/{batch_id}/subtask/{subtask_id}")
 async def update_subtask(batch_id: str, subtask_id: str, data: dict):
-    return {"ok": batch_session_service.update_subtask(
-        batch_id, subtask_id, data.get("status", ""), data.get("result", "")
-    )}
+    return {
+        "ok": batch_session_service.update_subtask(batch_id, subtask_id, data.get("status", ""), data.get("result", ""))
+    }
 
 
 @router.get("/")

@@ -3,8 +3,8 @@
 OWASP LLM Top 10 安全扫描、危险命令检测、敏感文件保护。
 """
 
-from pydantic import BaseModel
 from fastapi import APIRouter
+from pydantic import BaseModel
 
 from app.services.security_service import security_service
 

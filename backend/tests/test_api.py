@@ -150,6 +150,7 @@ def test_events_worklog(client):
 
 # --- 新增模块测试 ---
 
+
 def test_automations_rules(client):
     """自动化规则列表."""
     resp = client.get("/api/automations/rules")
@@ -161,11 +162,14 @@ def test_automations_rules(client):
 
 def test_automations_create_rule(client):
     """创建自动化规则."""
-    resp = client.post("/api/automations/rules", json={
-        "name": "测试规则",
-        "description": "自动化测试",
-        "trigger_type": "webhook",
-    })
+    resp = client.post(
+        "/api/automations/rules",
+        json={
+            "name": "测试规则",
+            "description": "自动化测试",
+            "trigger_type": "webhook",
+        },
+    )
     assert resp.status_code == 200
     assert resp.json()["name"] == "测试规则"
 
@@ -179,10 +183,13 @@ def test_automations_schedules(client):
 
 def test_automations_webhook(client):
     """Webhook 接收."""
-    resp = client.post("/api/automations/webhook", json={
-        "event_type": "push",
-        "payload": {"ref": "refs/heads/main"},
-    })
+    resp = client.post(
+        "/api/automations/webhook",
+        json={
+            "event_type": "push",
+            "payload": {"ref": "refs/heads/main"},
+        },
+    )
     assert resp.status_code == 200
     assert resp.json()["event_type"] == "push"
 
@@ -215,10 +222,13 @@ def test_mcp_marketplace_tools(client):
 def test_session_lifecycle_pause_resume(client):
     """会话生命周期 - 暂停/恢复."""
     # 先创建会话
-    create_resp = client.post("/api/sessions/", json={
-        "title": "lifecycle-test",
-        "mode": "localhost",
-    })
+    create_resp = client.post(
+        "/api/sessions/",
+        json={
+            "title": "lifecycle-test",
+            "mode": "localhost",
+        },
+    )
     assert create_resp.status_code == 200
     session_id = create_resp.json()["id"]
 
@@ -235,10 +245,13 @@ def test_session_lifecycle_pause_resume(client):
 
 def test_session_lifecycle_fork(client):
     """会话生命周期 - 分叉."""
-    create_resp = client.post("/api/sessions/", json={
-        "title": "fork-source",
-        "mode": "localhost",
-    })
+    create_resp = client.post(
+        "/api/sessions/",
+        json={
+            "title": "fork-source",
+            "mode": "localhost",
+        },
+    )
     assert create_resp.status_code == 200
     session_id = create_resp.json()["id"]
 
@@ -251,6 +264,7 @@ def test_session_lifecycle_fork(client):
 # Devbox API
 # ---------------------------------------------------------------------------
 
+
 def test_devbox_status_not_found(client):
     resp = client.get("/api/devbox/nonexistent/status")
     assert resp.status_code == 404
@@ -259,6 +273,7 @@ def test_devbox_status_not_found(client):
 # ---------------------------------------------------------------------------
 # Secrets API
 # ---------------------------------------------------------------------------
+
 
 def test_secrets_crud(client):
     # 创建
@@ -285,6 +300,7 @@ def test_secrets_crud(client):
 # Blueprints API
 # ---------------------------------------------------------------------------
 
+
 def test_blueprints_list(client):
     resp = client.get("/api/blueprints/")
     assert resp.status_code == 200
@@ -292,10 +308,13 @@ def test_blueprints_list(client):
 
 
 def test_blueprints_crud(client):
-    resp = client.post("/api/blueprints/", json={
-        "name": "Test BP",
-        "initialize": "echo hello",
-    })
+    resp = client.post(
+        "/api/blueprints/",
+        json={
+            "name": "Test BP",
+            "initialize": "echo hello",
+        },
+    )
     assert resp.status_code == 200
     bp_id = resp.json()["id"]
 
@@ -312,11 +331,15 @@ def test_blueprints_crud(client):
 # Skills API
 # ---------------------------------------------------------------------------
 
+
 def test_skills_crud(client):
-    resp = client.post("/api/skills/repo1", json={
-        "name": "my-skill",
-        "description": "A skill",
-    })
+    resp = client.post(
+        "/api/skills/repo1",
+        json={
+            "name": "my-skill",
+            "description": "A skill",
+        },
+    )
     assert resp.status_code == 200
 
     resp = client.get("/api/skills/repo1")
@@ -328,11 +351,15 @@ def test_skills_crud(client):
 # API Keys API
 # ---------------------------------------------------------------------------
 
+
 def test_apikeys_crud(client):
-    resp = client.post("/api/api-keys/", json={
-        "name": "Test Bot",
-        "permissions": ["read"],
-    })
+    resp = client.post(
+        "/api/api-keys/",
+        json={
+            "name": "Test Bot",
+            "permissions": ["read"],
+        },
+    )
     assert resp.status_code == 200
     user_id = resp.json()["id"]
     assert "api_key" in resp.json()
@@ -349,6 +376,7 @@ def test_apikeys_crud(client):
 # Audit API
 # ---------------------------------------------------------------------------
 
+
 def test_audit_query(client):
     resp = client.get("/api/audit/")
     assert resp.status_code == 200
@@ -361,12 +389,16 @@ def test_audit_query(client):
 # Repos API
 # ---------------------------------------------------------------------------
 
+
 def test_repos_crud(client):
-    resp = client.post("/api/repos/", json={
-        "name": "test/repo",
-        "url": "https://github.com/test/repo",
-        "language": "Python",
-    })
+    resp = client.post(
+        "/api/repos/",
+        json={
+            "name": "test/repo",
+            "url": "https://github.com/test/repo",
+            "language": "Python",
+        },
+    )
     assert resp.status_code == 200
     repo_id = resp.json()["id"]
 
@@ -385,11 +417,15 @@ def test_repos_crud(client):
 # Memory API
 # ---------------------------------------------------------------------------
 
+
 def test_memory_crud(client):
-    resp = client.post("/api/memory/", json={
-        "content": "User prefers ruff for linting",
-        "category": "preference",
-    })
+    resp = client.post(
+        "/api/memory/",
+        json={
+            "content": "User prefers ruff for linting",
+            "category": "preference",
+        },
+    )
     assert resp.status_code == 200
     memory_id = resp.json()["id"]
 
@@ -409,19 +445,23 @@ def test_memory_crud(client):
 # PR Review API
 # ---------------------------------------------------------------------------
 
+
 def test_pr_review(client):
-    diff_text = '''diff --git a/test.py b/test.py
+    diff_text = """diff --git a/test.py b/test.py
 --- a/test.py
 +++ b/test.py
 @@ -1,2 +1,3 @@
 +password = "hardcoded123"
  import os
-'''
-    resp = client.post("/api/pr-review/review", json={
-        "pr_id": "test-pr-1",
-        "repo": "test/repo",
-        "diff": diff_text,
-    })
+"""
+    resp = client.post(
+        "/api/pr-review/review",
+        json={
+            "pr_id": "test-pr-1",
+            "repo": "test/repo",
+            "diff": diff_text,
+        },
+    )
     assert resp.status_code == 200
     assert resp.json()["issues_found"] >= 1
 
@@ -432,6 +472,7 @@ def test_pr_review(client):
 # ---------------------------------------------------------------------------
 # Notifications API
 # ---------------------------------------------------------------------------
+
 
 def test_notifications(client):
     resp = client.get("/api/notifications/")
@@ -445,15 +486,19 @@ def test_notifications(client):
 # Worklog API
 # ---------------------------------------------------------------------------
 
+
 def test_worklog_api(client):
     # 记录
-    resp = client.post("/api/worklog/test-session", json={
-        "category": "think",
-        "title": "分析需求",
-        "detail": "用户需要登录模块",
-    })
+    resp = client.post(
+        "/api/worklog/test-session",
+        json={
+            "category": "think",
+            "title": "分析需求",
+            "detail": "用户需要登录模块",
+        },
+    )
     assert resp.status_code == 200
-    entry_id = resp.json()["id"]
+    resp.json()["id"]
 
     # 时间线
     resp = client.get("/api/worklog/test-session")
@@ -479,6 +524,7 @@ def test_worklog_api(client):
 # Orgs API
 # ---------------------------------------------------------------------------
 
+
 def test_orgs_api(client):
     resp = client.post("/api/orgs/", json={"name": "test-org", "display_name": "Test Org"})
     assert resp.status_code == 200
@@ -498,14 +544,13 @@ def test_orgs_api(client):
 # Billing API
 # ---------------------------------------------------------------------------
 
+
 def test_billing_api(client):
     resp = client.get("/api/billing/prices")
     assert resp.status_code == 200
     assert len(resp.json()["plans"]) == 4
 
-    resp = client.post("/api/billing/record", json={
-        "org_id": "org1", "session_id": "s1", "duration_minutes": 10
-    })
+    resp = client.post("/api/billing/record", json={"org_id": "org1", "session_id": "s1", "duration_minutes": 10})
     assert resp.status_code == 200
 
     resp = client.get("/api/billing/usage/org1")
@@ -516,12 +561,16 @@ def test_billing_api(client):
 # Batch API
 # ---------------------------------------------------------------------------
 
+
 def test_batch_api(client):
-    resp = client.post("/api/batch/", json={
-        "parent_session_id": "p1",
-        "title": "Test batch",
-        "subtasks": [{"title": "sub1", "prompt": "do thing"}],
-    })
+    resp = client.post(
+        "/api/batch/",
+        json={
+            "parent_session_id": "p1",
+            "title": "Test batch",
+            "subtasks": [{"title": "sub1", "prompt": "do thing"}],
+        },
+    )
     assert resp.status_code == 200
     batch_id = resp.json()["id"]
 
@@ -536,10 +585,9 @@ def test_batch_api(client):
 # CICD API
 # ---------------------------------------------------------------------------
 
+
 def test_cicd_api(client):
-    resp = client.post("/api/cicd/pipelines", json={
-        "session_id": "s1", "template": "python", "branch": "main"
-    })
+    resp = client.post("/api/cicd/pipelines", json={"session_id": "s1", "template": "python", "branch": "main"})
     assert resp.status_code == 200
     pid = resp.json()["id"]
 
@@ -557,10 +605,9 @@ def test_cicd_api(client):
 # Snapshot API
 # ---------------------------------------------------------------------------
 
+
 def test_snapshot_api(client):
-    resp = client.post("/api/snapshots/build", json={
-        "org_id": "org1", "blueprint_id": "bp1", "name": "test-snap"
-    })
+    resp = client.post("/api/snapshots/build", json={"org_id": "org1", "blueprint_id": "bp1", "name": "test-snap"})
     assert resp.status_code == 200
     snap_id = resp.json()["id"]
 
@@ -582,14 +629,18 @@ def test_snapshot_api(client):
 # Schedule API
 # ---------------------------------------------------------------------------
 
+
 def test_schedule_api(client):
-    resp = client.post("/api/schedules/", json={
-        "org_id": "org1",
-        "name": "daily-test",
-        "prompt": "run tests",
-        "schedule_type": "cron",
-        "cron_expression": "0 9 * * *",
-    })
+    resp = client.post(
+        "/api/schedules/",
+        json={
+            "org_id": "org1",
+            "name": "daily-test",
+            "prompt": "run tests",
+            "schedule_type": "cron",
+            "cron_expression": "0 9 * * *",
+        },
+    )
     assert resp.status_code == 200
     sched_id = resp.json()["id"]
 
@@ -620,13 +671,17 @@ def test_schedule_api(client):
 # SSO API
 # ---------------------------------------------------------------------------
 
+
 def test_sso_api(client):
-    resp = client.post("/api/sso/configs", json={
-        "org_id": "org1",
-        "provider": "saml",
-        "name": "Test SSO",
-        "sso_url": "https://sso.example.com",
-    })
+    resp = client.post(
+        "/api/sso/configs",
+        json={
+            "org_id": "org1",
+            "provider": "saml",
+            "name": "Test SSO",
+            "sso_url": "https://sso.example.com",
+        },
+    )
     assert resp.status_code == 200
     cfg_id = resp.json()["id"]
 
@@ -657,6 +712,7 @@ def test_sso_api(client):
 # Analytics Extended API
 # ---------------------------------------------------------------------------
 
+
 def test_analytics_extended(client):
     resp = client.get("/api/analytics/usage")
     assert resp.status_code == 200
@@ -678,6 +734,7 @@ def test_analytics_extended(client):
 # ---------------------------------------------------------------------------
 # Onboarding API
 # ---------------------------------------------------------------------------
+
 
 def test_onboarding_steps(client):
     resp = client.get("/api/onboarding/steps")
@@ -741,6 +798,7 @@ def test_onboarding_presets(client):
 # ---------------------------------------------------------------------------
 # Security API
 # ---------------------------------------------------------------------------
+
 
 def test_security_scan_clean(client):
     resp = client.post("/api/security/scan", json={"text": "Hello world"})
@@ -817,6 +875,7 @@ def test_security_report(client):
 # Discovery API (llms.txt / agents.txt / agent.json)
 # ---------------------------------------------------------------------------
 
+
 def test_llms_txt(client):
     resp = client.get("/llms.txt")
     assert resp.status_code == 200
@@ -846,6 +905,7 @@ def test_agent_json(client):
 # Codex Security Engine Tests
 # ============================================================
 
+
 def test_codex_capabilities(client):
     resp = client.get("/api/codex/capabilities")
     assert resp.status_code == 200
@@ -865,9 +925,7 @@ def test_codex_capabilities(client):
 
 def test_codex_sast_scan(client):
     code = 'password = "super_secret_123"\nos.system("rm -rf " + user_input)'
-    resp = client.post("/api/codex/scan/sast", json={
-        "source_code": code, "filename": "app.py", "language": "python"
-    })
+    resp = client.post("/api/codex/scan/sast", json={"source_code": code, "filename": "app.py", "language": "python"})
     assert resp.status_code == 200
     data = resp.json()
     assert data["scan_type"] == "sast"
@@ -876,18 +934,14 @@ def test_codex_sast_scan(client):
 
 def test_codex_sast_clean_code(client):
     code = "def hello():\n    return 'world'"
-    resp = client.post("/api/codex/scan/sast", json={
-        "source_code": code, "filename": "clean.py", "language": "python"
-    })
+    resp = client.post("/api/codex/scan/sast", json={"source_code": code, "filename": "clean.py", "language": "python"})
     assert resp.status_code == 200
     assert resp.json()["total_findings"] == 0
 
 
 def test_codex_secret_scan(client):
     code = 'aws_key = "AKIAIOSFODNN7EXAMPLE1"\ntoken = "ghp_abc123def456ghi789jkl012mno345pqr678"'
-    resp = client.post("/api/codex/scan/secrets", json={
-        "content": code, "filename": "config.py"
-    })
+    resp = client.post("/api/codex/scan/secrets", json={"content": code, "filename": "config.py"})
     assert resp.status_code == 200
     data = resp.json()
     assert data["scan_type"] == "secret"
@@ -927,10 +981,8 @@ def test_codex_license_check(client):
 
 
 def test_codex_iac_scan(client):
-    dockerfile = 'FROM python:latest\nEXPOSE 8000\nRUN pip install flask'
-    resp = client.post("/api/codex/scan/iac", json={
-        "content": dockerfile, "filename": "Dockerfile"
-    })
+    dockerfile = "FROM python:latest\nEXPOSE 8000\nRUN pip install flask"
+    resp = client.post("/api/codex/scan/iac", json={"content": dockerfile, "filename": "Dockerfile"})
     assert resp.status_code == 200
     data = resp.json()
     assert data["scan_type"] == "iac"
@@ -951,10 +1003,13 @@ def test_codex_sbom(client):
 
 
 def test_codex_compliance_soc2(client):
-    resp = client.post("/api/codex/compliance", json={
-        "framework": "soc2",
-        "enabled_features": {"auth_required": True, "rbac_enabled": True, "audit_logging": True}
-    })
+    resp = client.post(
+        "/api/codex/compliance",
+        json={
+            "framework": "soc2",
+            "enabled_features": {"auth_required": True, "rbac_enabled": True, "audit_logging": True},
+        },
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert data["framework"] == "soc2"
@@ -963,10 +1018,13 @@ def test_codex_compliance_soc2(client):
 
 
 def test_codex_compliance_gdpr(client):
-    resp = client.post("/api/codex/compliance", json={
-        "framework": "gdpr",
-        "enabled_features": {"access_control": True, "encryption_in_transit": True, "audit_logging": True}
-    })
+    resp = client.post(
+        "/api/codex/compliance",
+        json={
+            "framework": "gdpr",
+            "enabled_features": {"access_control": True, "encryption_in_transit": True, "audit_logging": True},
+        },
+    )
     assert resp.status_code == 200
     assert resp.json()["framework"] == "gdpr"
 
@@ -989,13 +1047,16 @@ def test_codex_policies(client):
 
 def test_codex_full_scan(client):
     code = 'api_key = "sk_live_abc123def456ghi789"\nos.system(user_input)'
-    resp = client.post("/api/codex/scan/full", json={
-        "source_code": code,
-        "filename": "main.py",
-        "language": "python",
-        "dependencies": [{"name": "lodash", "version": "4.17.0", "ecosystem": "npm"}],
-        "packages_with_licenses": [{"name": "gpl-lib", "version": "1.0", "license": "GPL-3.0"}],
-    })
+    resp = client.post(
+        "/api/codex/scan/full",
+        json={
+            "source_code": code,
+            "filename": "main.py",
+            "language": "python",
+            "dependencies": [{"name": "lodash", "version": "4.17.0", "ecosystem": "npm"}],
+            "packages_with_licenses": [{"name": "gpl-lib", "version": "1.0", "license": "GPL-3.0"}],
+        },
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert "dashboard" in data

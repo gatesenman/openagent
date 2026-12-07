@@ -33,9 +33,7 @@ async def run_eval_suite(benchmark: str | None = None, tags: list[str] | None = 
     runs = await agent_evaluator.run_suite(btype, tags)
     return {
         "total_runs": len(runs),
-        "results": [
-            {"case_id": r.case_id, "result": r.result.value} for r in runs
-        ],
+        "results": [{"case_id": r.case_id, "result": r.result.value} for r in runs],
     }
 
 

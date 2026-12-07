@@ -9,8 +9,8 @@ import logging
 import os
 import tempfile
 import time
+from collections.abc import AsyncIterator
 from pathlib import Path
-from typing import AsyncIterator
 
 from app.sandbox.base import (
     BaseSandbox,
@@ -44,13 +44,12 @@ class LocalSandbox(BaseSandbox):
         """清理工作目录."""
         if self.workspace and self.workspace.exists():
             import shutil
+
             shutil.rmtree(self.workspace, ignore_errors=True)
         self.status = SandboxStatus.DESTROYED
         logger.info("本地沙箱已销毁: %s", self.workspace)
 
-    async def exec_command(
-        self, command: str, timeout: int | None = None, workdir: str | None = None
-    ) -> ExecResult:
+    async def exec_command(self, command: str, timeout: int | None = None, workdir: str | None = None) -> ExecResult:
         """在本地子进程中执行命令."""
         work = workdir or str(self.workspace)
         effective_timeout = timeout or self.config.timeout
@@ -63,9 +62,7 @@ class LocalSandbox(BaseSandbox):
                 stderr=asyncio.subprocess.PIPE,
                 cwd=work,
             )
-            stdout_bytes, stderr_bytes = await asyncio.wait_for(
-                proc.communicate(), timeout=effective_timeout
-            )
+            stdout_bytes, stderr_bytes = await asyncio.wait_for(proc.communicate(), timeout=effective_timeout)
             duration_ms = int((time.monotonic() - start) * 1000)
             return ExecResult(
                 exit_code=proc.returncode or 0,
@@ -73,7 +70,7 @@ class LocalSandbox(BaseSandbox):
                 stderr=stderr_bytes.decode("utf-8", errors="replace"),
                 duration_ms=duration_ms,
             )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             duration_ms = int((time.monotonic() - start) * 1000)
             return ExecResult(
                 exit_code=-1,
@@ -123,18 +120,21 @@ class LocalSandbox(BaseSandbox):
         files = []
         for item in dir_path.iterdir():
             stat = item.stat()
-            files.append(FileInfo(
-                path=str(item),
-                name=item.name,
-                is_dir=item.is_dir(),
-                size=stat.st_size,
-                modified_at=str(stat.st_mtime),
-            ))
+            files.append(
+                FileInfo(
+                    path=str(item),
+                    name=item.name,
+                    is_dir=item.is_dir(),
+                    size=stat.st_size,
+                    modified_at=str(stat.st_mtime),
+                )
+            )
         return files
 
     async def upload_file(self, local_path: str, remote_path: str) -> None:
         """复制文件到工作目录."""
         import shutil
+
         dest = self._resolve_path(remote_path)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(local_path, dest)
@@ -142,6 +142,7 @@ class LocalSandbox(BaseSandbox):
     async def download_file(self, remote_path: str, local_path: str) -> None:
         """从工作目录复制文件."""
         import shutil
+
         src = self._resolve_path(remote_path)
         shutil.copy2(src, local_path)
 
@@ -160,6 +161,7 @@ class LocalSandbox(BaseSandbox):
     async def snapshot(self) -> str:
         """创建快照（复制工作目录）."""
         import shutil
+
         snapshot_dir = f"{self.workspace}_snapshot_{int(time.time())}"
         shutil.copytree(str(self.workspace), snapshot_dir)
         return snapshot_dir
@@ -167,6 +169,7 @@ class LocalSandbox(BaseSandbox):
     async def restore(self, snapshot_id: str) -> None:
         """从快照恢复."""
         import shutil
+
         if self.workspace and self.workspace.exists():
             shutil.rmtree(self.workspace)
         shutil.copytree(snapshot_id, str(self.workspace))

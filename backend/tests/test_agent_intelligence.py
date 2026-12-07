@@ -10,7 +10,6 @@
 
 import pytest
 
-
 # ─── Terminal Stream ───
 
 
@@ -42,9 +41,7 @@ async def test_terminal_dangerous_command_blocked():
     from app.agent.terminal_stream import terminal_stream_manager
 
     terminal = await terminal_stream_manager.create_terminal("sess-3", "sandbox-3")
-    result = await terminal_stream_manager.write_input(
-        terminal.terminal_id, "rm -rf /"
-    )
+    result = await terminal_stream_manager.write_input(terminal.terminal_id, "rm -rf /")
     assert "BLOCKED" in result["data"]
 
 
@@ -198,18 +195,14 @@ def test_tool_guard_pass():
 def test_tool_guard_not_found():
     from app.agent.tool_guard import tool_guard
 
-    decision = tool_guard.check(
-        "read_file", {"path": "/x.py"}, "Error: no such file or directory", 1
-    )
+    decision = tool_guard.check("read_file", {"path": "/x.py"}, "Error: no such file or directory", 1)
     assert decision.action.value == "retry_with_hint"
 
 
 def test_tool_guard_permission_denied():
     from app.agent.tool_guard import tool_guard
 
-    decision = tool_guard.check(
-        "shell", {"cmd": "rm /root/x"}, "Permission denied", 1
-    )
+    decision = tool_guard.check("shell", {"cmd": "rm /root/x"}, "Permission denied", 1)
     assert decision.action.value == "stop_with_message"
 
 
@@ -217,9 +210,7 @@ def test_tool_guard_transient_retry():
     from app.agent.tool_guard import tool_guard
 
     tool_guard.reset_retries()
-    decision = tool_guard.check(
-        "api_call", {"url": "http://x"}, "connection refused", 1
-    )
+    decision = tool_guard.check("api_call", {"url": "http://x"}, "connection refused", 1)
     assert decision.action.value == "auto_retry"
     assert decision.retry_count == 1
 
@@ -279,9 +270,7 @@ async def test_computer_use_domain_block():
     from app.agent.computer_use import ActionType, ComputerAction, computer_use_engine
 
     computer_use_engine.create_session("cu-4", "sandbox-4")
-    action = ComputerAction(
-        action_type=ActionType.NAVIGATE, url="https://malicious-site.com"
-    )
+    action = ComputerAction(action_type=ActionType.NAVIGATE, url="https://malicious-site.com")
     result = await computer_use_engine.execute_action("cu-4", action)
     assert not result["success"]
     assert "whitelist" in result.get("error", "").lower()
@@ -337,9 +326,7 @@ def test_multi_agent_ready_tasks():
     assert ready[0].assigned_to.value == "plan"
 
     # Complete plan task, code task becomes ready
-    multi_agent_coordinator.update_task_status(
-        "ma-4", tasks[0].task_id, TaskStatus.COMPLETED
-    )
+    multi_agent_coordinator.update_task_status("ma-4", tasks[0].task_id, TaskStatus.COMPLETED)
     ready2 = multi_agent_coordinator.get_ready_tasks("ma-4")
     assert len(ready2) == 1
     assert ready2[0].assigned_to.value == "code"
@@ -349,9 +336,7 @@ def test_multi_agent_messaging():
     from app.agent.multi_agent import multi_agent_coordinator
 
     multi_agent_coordinator.create_session("ma-5")
-    msg = multi_agent_coordinator.send_message(
-        "ma-5", "review_agent", "code_agent", "alert", "SQL injection found"
-    )
+    msg = multi_agent_coordinator.send_message("ma-5", "review_agent", "code_agent", "alert", "SQL injection found")
     assert msg.content == "SQL injection found"
 
 
@@ -367,9 +352,7 @@ def test_multi_agent_conflict_resolution():
     )
     assert conflict["resolution"] is None
 
-    resolved = multi_agent_coordinator.resolve_conflict(
-        "ma-6", conflict["conflict_id"], "Use code_agent version"
-    )
+    resolved = multi_agent_coordinator.resolve_conflict("ma-6", conflict["conflict_id"], "Use code_agent version")
     assert resolved
 
 
@@ -379,9 +362,7 @@ def test_multi_agent_saga_compensation():
     multi_agent_coordinator.create_session("ma-7")
     tasks = multi_agent_coordinator.decompose_task("ma-7", "Deploy")
     # Fail the code task
-    multi_agent_coordinator.update_task_status(
-        "ma-7", tasks[1].task_id, TaskStatus.FAILED, error="Build failed"
-    )
+    multi_agent_coordinator.update_task_status("ma-7", tasks[1].task_id, TaskStatus.FAILED, error="Build failed")
     # Compensation should cancel review and test tasks
     cancelled = multi_agent_coordinator.compensate_failure("ma-7", tasks[1].task_id)
     assert len(cancelled) == 2

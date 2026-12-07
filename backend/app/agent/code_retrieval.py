@@ -128,9 +128,7 @@ class BM25Index:
             for doc_id in self._inverted_index[token]:
                 tf = self._documents[doc_id].content.lower().count(token)
                 dl = self._doc_lens[doc_id]
-                tf_norm = (tf * (self.k1 + 1)) / (
-                    tf + self.k1 * (1 - self.b + self.b * dl / self._avg_dl)
-                )
+                tf_norm = (tf * (self.k1 + 1)) / (tf + self.k1 * (1 - self.b + self.b * dl / self._avg_dl))
                 scores[doc_id] = scores.get(doc_id, 0) + idf * tf_norm
 
         ranked = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:top_k]
@@ -329,9 +327,7 @@ class CodeRetrievalPipeline:
         parts = ["<relevant_code>"]
         for chunk in result.chunks:
             parts.append(
-                f"<file path=\"{chunk.file_path}\" "
-                f"lines=\"{chunk.start_line}-{chunk.end_line}\" "
-                f"score=\"{chunk.score:.2f}\">"
+                f'<file path="{chunk.file_path}" lines="{chunk.start_line}-{chunk.end_line}" score="{chunk.score:.2f}">'
             )
             parts.append(chunk.content)
             parts.append("</file>")

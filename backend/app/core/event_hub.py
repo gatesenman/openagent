@@ -10,9 +10,10 @@ import asyncio
 import json
 import logging
 import time
+from collections.abc import AsyncIterator
 from dataclasses import asdict, dataclass, field
 from enum import Enum
-from typing import Any, AsyncIterator, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +70,7 @@ class AgentEvent:
     def __post_init__(self) -> None:
         if not self.event_id:
             import uuid
+
             self.event_id = str(uuid.uuid4())
 
     def to_dict(self) -> dict[str, Any]:
@@ -104,7 +106,7 @@ class EventHub:
         history = self._history[sid]
         history.append(event)
         if len(history) > self._max_history:
-            self._history[sid] = history[-self._max_history:]
+            self._history[sid] = history[-self._max_history :]
 
         # 广播
         queues = self._subscribers.get(sid, [])
@@ -120,9 +122,7 @@ class EventHub:
             except ValueError:
                 pass
 
-    async def subscribe(
-        self, session_id: str, max_queue: int = 256
-    ) -> AsyncIterator[AgentEvent]:
+    async def subscribe(self, session_id: str, max_queue: int = 256) -> AsyncIterator[AgentEvent]:
         """订阅 session 事件流."""
         q: asyncio.Queue[AgentEvent] = asyncio.Queue(maxsize=max_queue)
 
@@ -150,11 +150,7 @@ class EventHub:
 
     def active_sessions(self) -> list[str]:
         """返回有活跃订阅者的 session 列表."""
-        return [
-            sid
-            for sid, qs in self._subscribers.items()
-            if qs
-        ]
+        return [sid for sid, qs in self._subscribers.items() if qs]
 
 
 # 全局单例

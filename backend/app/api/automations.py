@@ -36,6 +36,7 @@ class WebhookPayload(BaseModel):
 
 # --- 自动化规则 ---
 
+
 @router.get("/rules")
 async def list_rules():
     """列出所有自动化规则."""
@@ -59,6 +60,7 @@ async def delete_rule(rule_id: str):
 
 # --- 定时任务 ---
 
+
 @router.get("/schedules")
 async def list_schedules():
     """列出所有定时任务."""
@@ -81,6 +83,7 @@ async def delete_schedule(schedule_id: str):
 
 
 # --- Webhook ---
+
 
 @router.post("/webhook")
 async def receive_webhook(data: WebhookPayload):

@@ -38,6 +38,7 @@ async def update_org(org_id: str, data: dict):
 
 # --- Members ---
 
+
 @router.get("/{org_id}/members")
 async def list_members(org_id: str):
     return {"members": org_service.list_members(org_id)}
@@ -46,7 +47,8 @@ async def list_members(org_id: str):
 @router.post("/{org_id}/members")
 async def add_member(org_id: str, data: dict):
     member = org_service.add_member(
-        org_id, data.get("user_id", ""),
+        org_id,
+        data.get("user_id", ""),
         email=data.get("email", ""),
         display_name=data.get("display_name", ""),
         role=data.get("role", "member"),
@@ -67,6 +69,7 @@ async def update_role(org_id: str, member_id: str, data: dict):
 
 
 # --- Teams ---
+
 
 @router.get("/{org_id}/teams")
 async def list_teams(org_id: str):

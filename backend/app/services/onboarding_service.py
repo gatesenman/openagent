@@ -5,8 +5,6 @@
 """
 
 from datetime import datetime
-from typing import Optional
-
 
 ONBOARDING_STEPS = [
     {
@@ -281,7 +279,7 @@ class OnboardingService:
     def get_sample_projects(self) -> list[dict]:
         return SAMPLE_PROJECTS
 
-    def get_prompt_templates(self, category: Optional[str] = None) -> list[dict]:
+    def get_prompt_templates(self, category: str | None = None) -> list[dict]:
         if category:
             return [t for t in PROMPT_TEMPLATES if t["category"] == category]
         return PROMPT_TEMPLATES

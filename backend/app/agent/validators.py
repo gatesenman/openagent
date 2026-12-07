@@ -38,6 +38,7 @@ SENSITIVE_PATTERNS = [
 @dataclass
 class ValidationResult:
     """验证结果."""
+
     valid: bool
     errors: list[str]
     warnings: list[str]
@@ -53,9 +54,7 @@ class OutputValidator:
     4. 输出格式验证
     """
 
-    def validate_tool_call(
-        self, tool_name: str, args: dict, tool_schema: dict | None = None
-    ) -> ValidationResult:
+    def validate_tool_call(self, tool_name: str, args: dict, tool_schema: dict | None = None) -> ValidationResult:
         """验证工具调用参数."""
         errors: list[str] = []
         warnings: list[str] = []
@@ -80,9 +79,7 @@ class OutputValidator:
                 if key in properties:
                     expected_type = properties[key].get("type")
                     if expected_type and not self._check_type(value, expected_type):
-                        errors.append(
-                            f"参数 '{key}' 类型错误: 期望 {expected_type}, 实际 {type(value).__name__}"
-                        )
+                        errors.append(f"参数 '{key}' 类型错误: 期望 {expected_type}, 实际 {type(value).__name__}")
 
         # 特定工具的安全检查
         if tool_name == "shell_exec":

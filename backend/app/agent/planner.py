@@ -23,6 +23,7 @@ class TaskStatus(str, Enum):
 @dataclass
 class TaskStep:
     """任务步骤."""
+
     id: int
     title: str
     description: str
@@ -35,6 +36,7 @@ class TaskStep:
 @dataclass
 class TaskPlan:
     """任务计划."""
+
     goal: str
     steps: list[TaskStep] = field(default_factory=list)
     current_step: int = 0
@@ -63,9 +65,7 @@ class TaskPlan:
             if step.status == TaskStatus.PENDING:
                 # 检查依赖是否完成
                 deps_met = all(
-                    self.steps[d - 1].status == TaskStatus.COMPLETED
-                    for d in step.dependencies
-                    if d <= len(self.steps)
+                    self.steps[d - 1].status == TaskStatus.COMPLETED for d in step.dependencies if d <= len(self.steps)
                 )
                 if deps_met:
                     return step
@@ -115,9 +115,7 @@ class TaskPlanner:
             return await self._plan_with_llm(task, context, llm_client, model)
         return self._plan_with_rules(task)
 
-    async def _plan_with_llm(
-        self, task: str, context: str, llm_client: Any, model: str
-    ) -> TaskPlan:
+    async def _plan_with_llm(self, task: str, context: str, llm_client: Any, model: str) -> TaskPlan:
         """使用 LLM 生成计划."""
         prompt = f"""将以下任务分解为可执行的步骤。
 
@@ -152,13 +150,15 @@ class TaskPlanner:
                 total_steps=len(data.get("steps", [])),
             )
             for s in data.get("steps", []):
-                plan.steps.append(TaskStep(
-                    id=s["id"],
-                    title=s["title"],
-                    description=s.get("description", ""),
-                    tools_needed=s.get("tools_needed", []),
-                    dependencies=s.get("dependencies", []),
-                ))
+                plan.steps.append(
+                    TaskStep(
+                        id=s["id"],
+                        title=s["title"],
+                        description=s.get("description", ""),
+                        tools_needed=s.get("tools_needed", []),
+                        dependencies=s.get("dependencies", []),
+                    )
+                )
             return plan
         except Exception as e:
             logger.warning("LLM 规划失败，降级为规则引擎: %s", e)

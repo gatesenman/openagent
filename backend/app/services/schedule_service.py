@@ -2,9 +2,8 @@
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Optional
 
 
 class ScheduleType(Enum):
@@ -26,8 +25,8 @@ class ScheduleRun:
     schedule_id: str = ""
     session_id: str = ""
     status: str = "pending"
-    started_at: Optional[str] = None
-    completed_at: Optional[str] = None
+    started_at: str | None = None
+    completed_at: str | None = None
     result: str = ""
 
 
@@ -40,7 +39,7 @@ class Schedule:
     schedule_type: ScheduleType = ScheduleType.cron
     cron_expression: str = ""
     interval_minutes: int = 0
-    run_at: Optional[str] = None
+    run_at: str | None = None
     prompt: str = ""
     model: str = "auto"
     mode: str = "localhost"
@@ -49,11 +48,9 @@ class Schedule:
     status: ScheduleStatus = ScheduleStatus.active
     max_runs: int = 0
     runs: list = field(default_factory=list)
-    last_run_at: Optional[str] = None
-    next_run_at: Optional[str] = None
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    last_run_at: str | None = None
+    next_run_at: str | None = None
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class ScheduleService:
@@ -94,7 +91,7 @@ class ScheduleService:
         self._schedules[sched.id] = sched
         return sched
 
-    def get_schedule(self, schedule_id: str) -> Optional[dict]:
+    def get_schedule(self, schedule_id: str) -> dict | None:
         s = self._schedules.get(schedule_id)
         if not s:
             return None
@@ -123,19 +120,21 @@ class ScheduleService:
         for s in self._schedules.values():
             if org_id and s.org_id != org_id:
                 continue
-            results.append({
-                "id": s.id,
-                "name": s.name,
-                "schedule_type": s.schedule_type.value,
-                "status": s.status.value,
-                "total_runs": len(s.runs),
-                "last_run_at": s.last_run_at,
-                "next_run_at": s.next_run_at,
-                "created_at": s.created_at,
-            })
+            results.append(
+                {
+                    "id": s.id,
+                    "name": s.name,
+                    "schedule_type": s.schedule_type.value,
+                    "status": s.status.value,
+                    "total_runs": len(s.runs),
+                    "last_run_at": s.last_run_at,
+                    "next_run_at": s.next_run_at,
+                    "created_at": s.created_at,
+                }
+            )
         return results
 
-    def trigger_run(self, schedule_id: str) -> Optional[ScheduleRun]:
+    def trigger_run(self, schedule_id: str) -> ScheduleRun | None:
         s = self._schedules.get(schedule_id)
         if not s:
             return None
@@ -143,11 +142,11 @@ class ScheduleService:
             schedule_id=schedule_id,
             session_id=str(uuid.uuid4()),
             status="running",
-            started_at=datetime.now(timezone.utc).isoformat(),
+            started_at=datetime.now(UTC).isoformat(),
         )
         # Phase 1: 模拟执行
         run.status = "completed"
-        run.completed_at = datetime.now(timezone.utc).isoformat()
+        run.completed_at = datetime.now(UTC).isoformat()
         run.result = "Session completed successfully"
         s.runs.append(run)
         s.last_run_at = run.completed_at

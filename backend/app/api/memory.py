@@ -15,9 +15,7 @@ async def list_memories(
     q: str = "",
 ):
     """查询记忆."""
-    memories = memory_service.recall(
-        query=q, session_id=session_id, tier=tier, category=category
-    )
+    memories = memory_service.recall(query=q, session_id=session_id, tier=tier, category=category)
     return {
         "memories": [
             {
@@ -54,6 +52,7 @@ async def promote_memory(memory_id: str):
     mem = memory_service.promote(memory_id)
     if not mem:
         from fastapi import HTTPException
+
         raise HTTPException(status_code=404, detail="记忆不存在")
     return {"id": mem.id, "tier": mem.tier, "importance": mem.importance}
 

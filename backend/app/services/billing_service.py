@@ -19,11 +19,11 @@ logger = logging.getLogger(__name__)
 
 
 class SessionSize(str, Enum):
-    XS = "xs"   # < 5 min, 简单问答
-    S = "s"     # 5-15 min, 小型修改
-    M = "m"     # 15-60 min, 中型功能
-    L = "l"     # 1-4 hr, 大型开发
-    XL = "xl"   # 4+ hr, 复杂项目
+    XS = "xs"  # < 5 min, 简单问答
+    S = "s"  # 5-15 min, 小型修改
+    M = "m"  # 15-60 min, 中型功能
+    L = "l"  # 1-4 hr, 大型开发
+    XL = "xl"  # 4+ hr, 复杂项目
 
 
 class PlanType(str, Enum):
@@ -62,6 +62,7 @@ PLAN_QUOTAS = {
 @dataclass
 class UsageRecord:
     """使用记录."""
+
     id: str = ""
     org_id: str = ""
     session_id: str = ""
@@ -81,6 +82,7 @@ class UsageRecord:
 @dataclass
 class OrgBilling:
     """组织计费信息."""
+
     org_id: str = ""
     plan: PlanType = PlanType.FREE
     monthly_acu_used: float = 0.0
@@ -156,13 +158,9 @@ class BillingService:
             "plan": billing.plan.value,
             "monthly_acu_used": round(billing.monthly_acu_used, 2),
             "monthly_acu_limit": quota["monthly_acu"],
-            "usage_percent": round(
-                billing.monthly_acu_used / max(quota["monthly_acu"], 1) * 100, 1
-            ),
+            "usage_percent": round(billing.monthly_acu_used / max(quota["monthly_acu"], 1) * 100, 1),
             "total_sessions": len(billing.records),
-            "estimated_cost": round(
-                billing.monthly_acu_used * ACU_PRICES[billing.plan], 2
-            ),
+            "estimated_cost": round(billing.monthly_acu_used * ACU_PRICES[billing.plan], 2),
         }
 
     def check_quota(self, org_id: str) -> dict:

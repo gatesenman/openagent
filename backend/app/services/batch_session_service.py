@@ -26,6 +26,7 @@ class BatchStatus(str, Enum):
 @dataclass
 class SubTask:
     """子任务."""
+
     id: str = ""
     batch_id: str = ""
     session_id: str = ""
@@ -46,6 +47,7 @@ class SubTask:
 @dataclass
 class BatchSession:
     """批量会话."""
+
     id: str = ""
     parent_session_id: str = ""
     title: str = ""
@@ -170,13 +172,15 @@ class BatchSessionService:
         for b in self._batches.values():
             if parent_session_id and b.parent_session_id != parent_session_id:
                 continue
-            results.append({
-                "id": b.id,
-                "title": b.title,
-                "status": b.status.value,
-                "subtask_count": len(b.subtasks),
-                "created_at": b.created_at,
-            })
+            results.append(
+                {
+                    "id": b.id,
+                    "title": b.title,
+                    "status": b.status.value,
+                    "subtask_count": len(b.subtasks),
+                    "created_at": b.created_at,
+                }
+            )
         return results
 
 

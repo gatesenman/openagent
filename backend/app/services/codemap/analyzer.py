@@ -8,17 +8,27 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from app.services.deepwiki.parser import CodeParser, LANGUAGE_MAP
+from app.services.deepwiki.parser import CodeParser
 
 IGNORE_DIRS = {
-    ".git", "node_modules", "__pycache__", ".venv", "venv",
-    ".next", "dist", "build", ".cache", "target", "vendor",
+    ".git",
+    "node_modules",
+    "__pycache__",
+    ".venv",
+    "venv",
+    ".next",
+    "dist",
+    "build",
+    ".cache",
+    "target",
+    "vendor",
 }
 
 
 @dataclass
 class ModuleInfo:
     """模块信息."""
+
     path: str
     name: str
     language: str
@@ -130,11 +140,17 @@ class CodeAnalyzer:
                 names.append(match.group(1))
 
         elif language in ("javascript", "typescript"):
-            for match in re.finditer(r"(?:export\s+)?(?:default\s+)?(?:class|function|const|let|var|interface|type)\s+(\w+)", code, re.MULTILINE):
+            for match in re.finditer(
+                r"(?:export\s+)?(?:default\s+)?(?:class|function|const|let|var|interface|type)\s+(\w+)",
+                code,
+                re.MULTILINE,
+            ):
                 names.append(match.group(1))
 
         elif language == "java":
-            for match in re.finditer(r"(?:public|private|protected)?\s*(?:static\s+)?(?:class|interface|enum)\s+(\w+)", code, re.MULTILINE):
+            for match in re.finditer(
+                r"(?:public|private|protected)?\s*(?:static\s+)?(?:class|interface|enum)\s+(\w+)", code, re.MULTILINE
+            ):
                 names.append(match.group(1))
 
         elif language == "go":
@@ -152,8 +168,26 @@ class CodeAnalyzer:
 
         branch_keywords = {
             "python": [r"\bif\b", r"\belif\b", r"\bfor\b", r"\bwhile\b", r"\bexcept\b", r"\band\b", r"\bor\b"],
-            "javascript": [r"\bif\b", r"\belse\s+if\b", r"\bfor\b", r"\bwhile\b", r"\bcatch\b", r"\bcase\b", r"\b&&\b", r"\b\|\|\b"],
-            "typescript": [r"\bif\b", r"\belse\s+if\b", r"\bfor\b", r"\bwhile\b", r"\bcatch\b", r"\bcase\b", r"\b&&\b", r"\b\|\|\b"],
+            "javascript": [
+                r"\bif\b",
+                r"\belse\s+if\b",
+                r"\bfor\b",
+                r"\bwhile\b",
+                r"\bcatch\b",
+                r"\bcase\b",
+                r"\b&&\b",
+                r"\b\|\|\b",
+            ],
+            "typescript": [
+                r"\bif\b",
+                r"\belse\s+if\b",
+                r"\bfor\b",
+                r"\bwhile\b",
+                r"\bcatch\b",
+                r"\bcase\b",
+                r"\b&&\b",
+                r"\b\|\|\b",
+            ],
             "java": [r"\bif\b", r"\belse\s+if\b", r"\bfor\b", r"\bwhile\b", r"\bcatch\b", r"\bcase\b", r"&&", r"\|\|"],
             "go": [r"\bif\b", r"\bfor\b", r"\bcase\b", r"&&", r"\|\|"],
         }

@@ -6,7 +6,7 @@
 import logging
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class AuditEntry:
     """审计日志条目."""
+
     id: str
     timestamp: float
     user_id: str
@@ -79,7 +80,7 @@ class AuditService:
 
         # 限制内存中的条目数
         if len(self._entries) > self._max_entries:
-            self._entries = self._entries[-self._max_entries:]
+            self._entries = self._entries[-self._max_entries :]
 
         logger.debug("审计: [%s] %s %s/%s", severity, action, resource_type, resource_id)
         return entry
@@ -109,7 +110,7 @@ class AuditService:
 
         # 按时间倒序
         results.sort(key=lambda e: e.timestamp, reverse=True)
-        return [e.to_dict() for e in results[offset:offset + limit]]
+        return [e.to_dict() for e in results[offset : offset + limit]]
 
     def count(self) -> int:
         return len(self._entries)

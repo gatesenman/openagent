@@ -6,8 +6,8 @@
 - 符号的导出/导入关系
 """
 
-import re
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -56,9 +56,7 @@ class SymbolRefs:
 
 # 定义模式
 _DEF_PATTERNS = {
-    "python": re.compile(
-        r"^(?:async\s+)?(?:def|class)\s+(\w+)", re.MULTILINE
-    ),
+    "python": re.compile(r"^(?:async\s+)?(?:def|class)\s+(\w+)", re.MULTILINE),
     "javascript": re.compile(
         r"(?:function\s+(\w+)|(?:const|let|var)\s+(\w+)\s*=|class\s+(\w+))",
         re.MULTILINE,
@@ -71,9 +69,7 @@ _DEF_PATTERNS = {
 
 # 导入模式
 _IMPORT_PATTERNS = {
-    "python": re.compile(
-        r"(?:from\s+\S+\s+import\s+(.+)|import\s+(.+))", re.MULTILINE
-    ),
+    "python": re.compile(r"(?:from\s+\S+\s+import\s+(.+)|import\s+(.+))", re.MULTILINE),
     "javascript": re.compile(
         r"(?:import\s+(?:{([^}]+)}|(\w+))\s+from|require\(['\"]([^'\"]+)['\"]\))",
         re.MULTILINE,
@@ -113,8 +109,13 @@ class CrossReferenceAnalyzer:
             return {"symbols": [], "stats": {}}
 
         ignore_dirs = {
-            ".git", "node_modules", "__pycache__", ".venv",
-            "dist", "build", ".next",
+            ".git",
+            "node_modules",
+            "__pycache__",
+            ".venv",
+            "dist",
+            "build",
+            ".next",
         }
 
         files_data: list[tuple[str, str, str]] = []  # (rel_path, lang, code)
@@ -153,27 +154,19 @@ class CrossReferenceAnalyzer:
             reverse=True,
         )
 
-        unused = [
-            s.name for s in symbols
-            if len(s.usages) == 0 and not s.name.startswith("_")
-        ]
+        unused = [s.name for s in symbols if len(s.usages) == 0 and not s.name.startswith("_")]
 
         return {
             "symbols": [s.to_dict() for s in symbols[:100]],
             "stats": {
                 "total_symbols": len(self._all_refs),
                 "total_usages": sum(len(s.usages) for s in symbols),
-                "most_referenced": [
-                    {"name": s.name, "count": len(s.usages)}
-                    for s in symbols[:10]
-                ],
+                "most_referenced": [{"name": s.name, "count": len(s.usages)} for s in symbols[:10]],
                 "potentially_unused": unused[:20],
             },
         }
 
-    def _collect_definitions(
-        self, rel_path: str, lang: str, code: str
-    ) -> None:
+    def _collect_definitions(self, rel_path: str, lang: str, code: str) -> None:
         """收集定义."""
         pattern = _DEF_PATTERNS.get(lang)
         if not pattern:
@@ -191,7 +184,7 @@ class CrossReferenceAnalyzer:
             if not name:
                 continue
 
-            line_num = code[:match.start()].count("\n") + 1
+            line_num = code[: match.start()].count("\n") + 1
             context = lines[line_num - 1] if line_num <= len(lines) else ""
 
             ref = Reference(
@@ -207,9 +200,7 @@ class CrossReferenceAnalyzer:
                 self._all_refs[name] = SymbolRefs(name=name)
             self._all_refs[name].definition = ref
 
-    def _collect_usages(
-        self, rel_path: str, lang: str, code: str
-    ) -> None:
+    def _collect_usages(self, rel_path: str, lang: str, code: str) -> None:
         """收集使用引用."""
         lines = code.split("\n")
 
@@ -222,18 +213,11 @@ class CrossReferenceAnalyzer:
                 for match in pattern.finditer(line):
                     # 跳过定义本身
                     def_ref = self._definitions.get(name)
-                    if (
-                        def_ref
-                        and def_ref.file_path == rel_path
-                        and def_ref.line == i
-                    ):
+                    if def_ref and def_ref.file_path == rel_path and def_ref.line == i:
                         continue
 
                     # 检测是否为 import
-                    is_import = any(
-                        kw in line
-                        for kw in ("import ", "from ", "require(")
-                    )
+                    is_import = any(kw in line for kw in ("import ", "from ", "require("))
 
                     ref = Reference(
                         symbol_name=name,

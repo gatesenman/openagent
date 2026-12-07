@@ -22,6 +22,7 @@ class IndexStatus(str, Enum):
 @dataclass
 class Repository:
     """已连接的仓库."""
+
     id: str
     name: str  # owner/repo
     url: str
@@ -68,8 +69,12 @@ class ReposService:
         return self._repos.get(repo_id)
 
     def add_repo(
-        self, name: str, url: str, default_branch: str = "main",
-        language: str = "", description: str = "",
+        self,
+        name: str,
+        url: str,
+        default_branch: str = "main",
+        language: str = "",
+        description: str = "",
     ) -> Repository:
         repo = Repository(
             id=str(uuid.uuid4()),
@@ -114,8 +119,7 @@ class ReposService:
         results = []
         query_lower = query.lower()
         for repo in self._repos.values():
-            if (query_lower in repo.name.lower()
-                or query_lower in repo.description.lower()):
+            if query_lower in repo.name.lower() or query_lower in repo.description.lower():
                 results.append(repo.to_dict())
         return results
 

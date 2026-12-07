@@ -5,7 +5,7 @@
 
 from fastapi import APIRouter
 
-from app.schemas.tool import ToolExecuteRequest, ToolExecuteResponse, ToolSchema
+from app.schemas.tool import ToolExecuteRequest, ToolExecuteResponse
 from app.services.tool_service import tool_service
 
 router = APIRouter()

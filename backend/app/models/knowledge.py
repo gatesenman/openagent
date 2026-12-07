@@ -1,9 +1,8 @@
 """知识库数据模型 / Knowledge data models."""
 
-import uuid
 from datetime import datetime
 
-from sqlalchemy import Column, DateTime, Integer, String, Text, JSON
+from sqlalchemy import JSON, Column, DateTime, Integer, String, Text
 
 from app.core.database import Base
 

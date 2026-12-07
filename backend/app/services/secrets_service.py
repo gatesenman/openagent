@@ -16,6 +16,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Secret:
     """密钥条目."""
+
     id: str
     name: str
     scope: str  # org / user / repo
@@ -71,6 +72,7 @@ class SecretsService:
     ) -> Secret:
         """创建密钥."""
         import uuid
+
         secret_id = str(uuid.uuid4())
         secret = Secret(
             id=secret_id,
@@ -85,7 +87,9 @@ class SecretsService:
         return secret
 
     def list_secrets(
-        self, scope: str | None = None, repo_name: str | None = None,
+        self,
+        scope: str | None = None,
+        repo_name: str | None = None,
     ) -> list[dict]:
         """列出密钥（仅名称，不含值）."""
         results = []

@@ -33,6 +33,7 @@ class TaskPriority(str, Enum):
 @dataclass
 class SubTask:
     """子任务."""
+
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     title: str = ""
     description: str = ""
@@ -62,6 +63,7 @@ class SubTask:
 @dataclass
 class TaskPlan:
     """任务执行计划."""
+
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     goal: str = ""
     subtasks: list[SubTask] = field(default_factory=list)

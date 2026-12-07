@@ -4,11 +4,10 @@ Inspired by Codex Security principles: SAST, SCA, secret detection,
 license compliance, SBOM, IaC scanning, compliance reporting, and policy engine.
 """
 
-from typing import Optional
-from pydantic import BaseModel, Field
 from fastapi import APIRouter
+from pydantic import BaseModel, Field
 
-from app.services.codex_security import codex_security, ComplianceFramework
+from app.services.codex_security import ComplianceFramework, codex_security
 
 router = APIRouter()
 
@@ -16,6 +15,7 @@ router = APIRouter()
 # ---------------------------------------------------------------------------
 # Request models
 # ---------------------------------------------------------------------------
+
 
 class CodeScanRequest(BaseModel):
     source_code: str = Field(..., description="Source code to scan")
@@ -27,10 +27,10 @@ class FullScanRequest(BaseModel):
     source_code: str
     filename: str = ""
     language: str = "python"
-    dependencies: Optional[list[dict]] = None
-    packages_with_licenses: Optional[list[dict]] = None
-    iac_content: Optional[str] = None
-    iac_filename: Optional[str] = None
+    dependencies: list[dict] | None = None
+    packages_with_licenses: list[dict] | None = None
+    iac_content: str | None = None
+    iac_filename: str | None = None
 
 
 class SecretScanRequest(BaseModel):
@@ -39,16 +39,12 @@ class SecretScanRequest(BaseModel):
 
 
 class DependencyScanRequest(BaseModel):
-    dependencies: list[dict] = Field(
-        ..., description="List of {name, version, ecosystem} dicts"
-    )
+    dependencies: list[dict] = Field(..., description="List of {name, version, ecosystem} dicts")
 
 
 class LicenseCheckRequest(BaseModel):
-    packages: list[dict] = Field(
-        ..., description="List of {name, version, license} dicts"
-    )
-    allowed_categories: Optional[list[str]] = None
+    packages: list[dict] = Field(..., description="List of {name, version, license} dicts")
+    allowed_categories: list[str] | None = None
 
 
 class SBOMRequest(BaseModel):
@@ -63,12 +59,13 @@ class IaCScanRequest(BaseModel):
 
 class ComplianceRequest(BaseModel):
     framework: str = Field(..., description="soc2, iso27001, gdpr, hipaa, pci_dss, nist_800_53, cis_benchmark")
-    enabled_features: Optional[dict] = None
+    enabled_features: dict | None = None
 
 
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
+
 
 @router.get("/capabilities")
 async def get_capabilities():
@@ -83,12 +80,20 @@ async def run_sast_scan(req: CodeScanRequest):
     return {
         "scan_type": "sast",
         "total_findings": len(findings),
-        "findings": [{
-            "id": f.id, "title": f.title, "severity": f.severity.value,
-            "cwe_id": f.cwe_id, "file_path": f.file_path,
-            "line_number": f.line_number, "description": f.description,
-            "remediation": f.remediation, "priority": f.remediation_priority.value,
-        } for f in findings],
+        "findings": [
+            {
+                "id": f.id,
+                "title": f.title,
+                "severity": f.severity.value,
+                "cwe_id": f.cwe_id,
+                "file_path": f.file_path,
+                "line_number": f.line_number,
+                "description": f.description,
+                "remediation": f.remediation,
+                "priority": f.remediation_priority.value,
+            }
+            for f in findings
+        ],
     }
 
 
@@ -99,11 +104,17 @@ async def run_secret_scan(req: SecretScanRequest):
     return {
         "scan_type": "secret",
         "total_findings": len(findings),
-        "findings": [{
-            "type": s.secret_type, "file_path": s.file_path,
-            "line_number": s.line_number, "severity": s.severity.value,
-            "redacted_value": s.redacted_value, "entropy": s.entropy,
-        } for s in findings],
+        "findings": [
+            {
+                "type": s.secret_type,
+                "file_path": s.file_path,
+                "line_number": s.line_number,
+                "severity": s.severity.value,
+                "redacted_value": s.redacted_value,
+                "entropy": s.entropy,
+            }
+            for s in findings
+        ],
     }
 
 
@@ -114,12 +125,18 @@ async def run_dependency_scan(req: DependencyScanRequest):
     return {
         "scan_type": "sca",
         "total_findings": len(findings),
-        "findings": [{
-            "package": d.package_name, "installed": d.installed_version,
-            "fixed": d.fixed_version, "severity": d.severity.value,
-            "cve_id": d.cve_id, "cvss_score": d.cvss_score,
-            "description": d.description,
-        } for d in findings],
+        "findings": [
+            {
+                "package": d.package_name,
+                "installed": d.installed_version,
+                "fixed": d.fixed_version,
+                "severity": d.severity.value,
+                "cve_id": d.cve_id,
+                "cvss_score": d.cvss_score,
+                "description": d.description,
+            }
+            for d in findings
+        ],
     }
 
 
@@ -134,12 +151,18 @@ async def run_license_check(req: LicenseCheckRequest):
         "total_packages": len(results),
         "compliant_count": len(compliant),
         "non_compliant_count": len(non_compliant),
-        "results": [{
-            "package": l.package_name, "version": l.version,
-            "license": l.license_id, "license_name": l.license_name,
-            "category": l.category, "compliant": l.compliant,
-            "risk_level": l.risk_level,
-        } for l in results],
+        "results": [
+            {
+                "package": lic.package_name,
+                "version": lic.version,
+                "license": lic.license_id,
+                "license_name": lic.license_name,
+                "category": lic.category,
+                "compliant": lic.compliant,
+                "risk_level": lic.risk_level,
+            }
+            for lic in results
+        ],
     }
 
 
@@ -150,10 +173,16 @@ async def run_iac_scan(req: IaCScanRequest):
     return {
         "scan_type": "iac",
         "total_findings": len(findings),
-        "findings": [{
-            "id": f.id, "title": f.title, "severity": f.severity.value,
-            "file_path": f.file_path, "remediation": f.remediation,
-        } for f in findings],
+        "findings": [
+            {
+                "id": f.id,
+                "title": f.title,
+                "severity": f.severity.value,
+                "file_path": f.file_path,
+                "remediation": f.remediation,
+            }
+            for f in findings
+        ],
     }
 
 
@@ -183,8 +212,7 @@ async def run_compliance_check(req: ComplianceRequest):
     try:
         framework = ComplianceFramework(req.framework)
     except ValueError:
-        return {"error": f"Unknown framework: {req.framework}",
-                "supported": [f.value for f in ComplianceFramework]}
+        return {"error": f"Unknown framework: {req.framework}", "supported": [f.value for f in ComplianceFramework]}
     results = codex_security.run_compliance_check(framework, req.enabled_features)
     passed = sum(1 for r in results if r.status == "passed")
     return {
@@ -193,11 +221,16 @@ async def run_compliance_check(req: ComplianceRequest):
         "passed": passed,
         "failed": len(results) - passed,
         "pass_rate": round(passed / len(results) * 100, 1) if results else 100.0,
-        "controls": [{
-            "control_id": c.control_id, "control_name": c.control_name,
-            "status": c.status, "evidence": c.evidence,
-            "remediation": c.remediation,
-        } for c in results],
+        "controls": [
+            {
+                "control_id": c.control_id,
+                "control_name": c.control_name,
+                "status": c.status,
+                "evidence": c.evidence,
+                "remediation": c.remediation,
+            }
+            for c in results
+        ],
     }
 
 
@@ -206,11 +239,17 @@ async def get_policies():
     """List active security policies."""
     return {
         "total": len(codex_security.policies),
-        "policies": [{
-            "id": p.id, "name": p.name, "description": p.description,
-            "action": p.action.value, "enabled": p.enabled,
-            "conditions": p.conditions,
-        } for p in codex_security.policies],
+        "policies": [
+            {
+                "id": p.id,
+                "name": p.name,
+                "description": p.description,
+                "action": p.action.value,
+                "enabled": p.enabled,
+                "conditions": p.conditions,
+            }
+            for p in codex_security.policies
+        ],
     }
 
 

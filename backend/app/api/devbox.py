@@ -41,6 +41,7 @@ class FileDeleteRequest(BaseModel):
 # 命令执行
 # ---------------------------------------------------------------------------
 
+
 @router.post("/{session_id}/exec")
 async def exec_command(session_id: str, req: ExecRequest):
     """在沙箱中执行命令.
@@ -69,6 +70,7 @@ async def exec_command(session_id: str, req: ExecRequest):
 # ---------------------------------------------------------------------------
 # 文件操作
 # ---------------------------------------------------------------------------
+
 
 @router.post("/{session_id}/file/read")
 async def read_file(session_id: str, req: FileReadRequest):
@@ -116,7 +118,7 @@ async def delete_file(session_id: str, req: FileDeleteRequest):
         raise HTTPException(status_code=404, detail="沙箱不存在")
 
     try:
-        result = await sandbox.exec(f"rm -f {req.path}")
+        await sandbox.exec(f"rm -f {req.path}")
         return {"path": req.path, "status": "deleted"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"删除失败: {e}")
@@ -140,6 +142,7 @@ async def list_files(session_id: str, path: str = "/workspace"):
 # ---------------------------------------------------------------------------
 # 沙箱状态
 # ---------------------------------------------------------------------------
+
 
 @router.get("/{session_id}/status")
 async def sandbox_status(session_id: str):

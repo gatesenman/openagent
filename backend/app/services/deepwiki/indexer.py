@@ -18,15 +18,33 @@ logger = logging.getLogger(__name__)
 
 # 忽略的目录和文件
 IGNORE_DIRS = {
-    ".git", "node_modules", "__pycache__", ".venv", "venv",
-    ".next", "dist", "build", ".cache", ".tox", "target",
-    "vendor", ".idea", ".vscode", "coverage", ".pytest_cache",
+    ".git",
+    "node_modules",
+    "__pycache__",
+    ".venv",
+    "venv",
+    ".next",
+    "dist",
+    "build",
+    ".cache",
+    ".tox",
+    "target",
+    "vendor",
+    ".idea",
+    ".vscode",
+    "coverage",
+    ".pytest_cache",
 }
 
 IGNORE_FILES = {
-    ".gitignore", ".dockerignore", "package-lock.json",
-    "yarn.lock", "pnpm-lock.yaml", "Pipfile.lock",
-    "poetry.lock", "go.sum",
+    ".gitignore",
+    ".dockerignore",
+    "package-lock.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "Pipfile.lock",
+    "poetry.lock",
+    "go.sum",
 }
 
 MAX_FILE_SIZE = 500_000  # 500KB
@@ -35,6 +53,7 @@ MAX_FILE_SIZE = 500_000  # 500KB
 @dataclass
 class IndexResult:
     """索引结果."""
+
     total_files: int = 0
     indexed_files: int = 0
     total_symbols: int = 0
@@ -87,10 +106,7 @@ class RepoIndexer:
 
         # 生成 embedding 索引
         if all_symbols:
-            texts = [
-                f"{s.name} {s.kind} {s.signature} {s.docstring or ''}"
-                for s in all_symbols
-            ]
+            texts = [f"{s.name} {s.kind} {s.signature} {s.docstring or ''}" for s in all_symbols]
             metadata = [
                 {
                     "file_path": s.file_path,
@@ -107,7 +123,9 @@ class RepoIndexer:
         self._indexed_symbols[repo_path] = all_symbols
         logger.info(
             "仓库索引完成: %s, 文件=%d, 符号=%d",
-            repo_path, result.indexed_files, result.total_symbols,
+            repo_path,
+            result.indexed_files,
+            result.total_symbols,
         )
         return result
 
@@ -133,9 +151,7 @@ class RepoIndexer:
         """获取已索引的符号."""
         return self._indexed_symbols.get(repo_path, [])
 
-    def get_symbol_by_name(
-        self, repo_path: str, name: str
-    ) -> CodeSymbol | None:
+    def get_symbol_by_name(self, repo_path: str, name: str) -> CodeSymbol | None:
         """按名称查找符号."""
         for sym in self._indexed_symbols.get(repo_path, []):
             if sym.name == name:
@@ -181,10 +197,7 @@ class RepoIndexer:
         """遍历所有代码文件."""
         for dirpath, dirnames, filenames in os.walk(root):
             # 过滤忽略目录
-            dirnames[:] = [
-                d for d in dirnames
-                if d not in IGNORE_DIRS and not d.startswith(".")
-            ]
+            dirnames[:] = [d for d in dirnames if d not in IGNORE_DIRS and not d.startswith(".")]
 
             for filename in filenames:
                 if filename in IGNORE_FILES:

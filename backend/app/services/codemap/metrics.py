@@ -7,8 +7,8 @@
 - 文件复杂度热力图数据
 """
 
-import re
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -44,9 +44,7 @@ class FileMetrics:
             "max_function_length": self.max_function_length,
             "avg_function_length": round(self.avg_function_length, 1),
             "complexity": self.complexity,
-            "comment_ratio": (
-                round(self.comment_lines / max(self.code_lines, 1) * 100, 1)
-            ),
+            "comment_ratio": (round(self.comment_lines / max(self.code_lines, 1) * 100, 1)),
         }
 
 
@@ -69,7 +67,9 @@ class ProjectMetrics:
             lang = f.language
             if lang not in by_language:
                 by_language[lang] = {
-                    "files": 0, "lines": 0, "code_lines": 0,
+                    "files": 0,
+                    "lines": 0,
+                    "code_lines": 0,
                 }
             by_language[lang]["files"] += 1
             by_language[lang]["lines"] += f.total_lines
@@ -102,9 +102,7 @@ class ProjectMetrics:
                 "blank_lines": total_blank,
                 "total_functions": total_functions,
                 "total_classes": total_classes,
-                "comment_ratio": round(
-                    total_comments / max(total_code, 1) * 100, 1
-                ),
+                "comment_ratio": round(total_comments / max(total_code, 1) * 100, 1),
             },
             "by_language": by_language,
             "complexity_heatmap": heatmap,
@@ -165,8 +163,14 @@ class MetricsAnalyzer:
 
         project = ProjectMetrics()
         ignore_dirs = {
-            ".git", "node_modules", "__pycache__", ".venv",
-            "dist", "build", "vendor", ".next",
+            ".git",
+            "node_modules",
+            "__pycache__",
+            ".venv",
+            "dist",
+            "build",
+            "vendor",
+            ".next",
         }
 
         for fpath in root.rglob("*"):
@@ -185,9 +189,7 @@ class MetricsAnalyzer:
             except Exception:
                 continue
 
-            metrics = self._analyze_file(
-                str(fpath.relative_to(root)), lang, code
-            )
+            metrics = self._analyze_file(str(fpath.relative_to(root)), lang, code)
             project.files.append(metrics)
 
         return project.to_dict()

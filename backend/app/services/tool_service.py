@@ -13,7 +13,6 @@ from app.agent.tools.git_ops import GitOpsTool
 from app.agent.tools.search_code import SearchCodeTool
 from app.agent.tools.shell_exec import ShellExecTool
 from app.agent.validators import OutputValidator
-from app.sandbox.base import BaseSandbox
 from app.sandbox.manager import sandbox_manager
 
 logger = logging.getLogger(__name__)
@@ -87,9 +86,7 @@ class ToolService:
             )
 
         # 参数验证
-        validation = self.validator.validate_tool_call(
-            tool_name, arguments, tool.parameters
-        )
+        validation = self.validator.validate_tool_call(tool_name, arguments, tool.parameters)
         if not validation.valid:
             return ToolResult(
                 success=False,
@@ -116,7 +113,8 @@ class ToolService:
                 if sensitivity.warnings:
                     logger.warning(
                         "工具输出包含敏感信息: %s - %s",
-                        tool_name, sensitivity.warnings,
+                        tool_name,
+                        sensitivity.warnings,
                     )
 
             return result

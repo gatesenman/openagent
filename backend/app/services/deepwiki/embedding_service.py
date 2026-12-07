@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class SearchResult:
     """搜索结果."""
+
     file_path: str
     symbol_name: str
     score: float
@@ -49,6 +50,7 @@ class EmbeddingService:
         """使用 OpenAI API 生成 embedding."""
         if not self._client:
             from openai import AsyncOpenAI
+
             self._client = AsyncOpenAI(api_key=settings.LLM_API_KEY)
 
         response = await self._client.embeddings.create(
@@ -94,9 +96,7 @@ class EmbeddingService:
 
         return embeddings
 
-    async def index(
-        self, texts: list[str], metadata: list[dict]
-    ) -> None:
+    async def index(self, texts: list[str], metadata: list[dict]) -> None:
         """索引文本和元数据."""
         embeddings = await self.embed(texts)
         for emb, meta in zip(embeddings, metadata):
@@ -130,6 +130,7 @@ class EmbeddingService:
     def _tokenize(text: str) -> list[str]:
         """简单分词."""
         import re
+
         # 按非字母数字字符分割，再按驼峰/下划线分割
         words = re.findall(r"[a-zA-Z][a-z]*|[A-Z]+(?=[A-Z][a-z]|\d|\b)|[a-z]+|\d+", text)
         return [w.lower() for w in words if len(w) > 1]

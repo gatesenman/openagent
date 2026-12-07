@@ -53,6 +53,7 @@ class EventType(str, Enum):
 @dataclass
 class Event:
     """不可变事件."""
+
     id: str
     session_id: str
     event_type: EventType
@@ -155,9 +156,9 @@ class EventStore:
         """回放事件（用于会话回放功能）."""
         events = self._events.get(session_id, [])
         filtered = [
-            e for e in events
-            if e.sequence_number >= from_sequence
-            and (to_sequence is None or e.sequence_number <= to_sequence)
+            e
+            for e in events
+            if e.sequence_number >= from_sequence and (to_sequence is None or e.sequence_number <= to_sequence)
         ]
         return [e.to_dict() for e in filtered]
 
@@ -166,14 +167,16 @@ class EventStore:
         events = self._events.get(session_id, [])
         timeline = []
         for e in events:
-            timeline.append({
-                "id": e.id,
-                "type": e.event_type.value,
-                "timestamp": e.timestamp,
-                "actor": e.actor,
-                "summary": self._summarize_event(e),
-                "sequence": e.sequence_number,
-            })
+            timeline.append(
+                {
+                    "id": e.id,
+                    "type": e.event_type.value,
+                    "timestamp": e.timestamp,
+                    "actor": e.actor,
+                    "summary": self._summarize_event(e),
+                    "sequence": e.sequence_number,
+                }
+            )
         return timeline
 
     def _summarize_event(self, event: Event) -> str:

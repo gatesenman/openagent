@@ -6,21 +6,23 @@ JWT Token 签发与验证 + OAuth 骨架。
 
 from __future__ import annotations
 
-import hashlib
-import hmac
-import time
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Optional
-
-from app.core.config import settings
-
 # ---------------------------------------------------------------------------
 # JWT 简易实现 (避免引入 PyJWT 依赖, 后续可替换)
 # ---------------------------------------------------------------------------
-
 import base64
+import hashlib
+import hmac
 import json
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from app.core.config import settings
+
+_bearer_scheme = HTTPBearer(auto_error=False)
 
 
 class Role(str, Enum):
@@ -52,9 +54,7 @@ def _b64url_decode(s: str) -> bytes:
 
 
 def _sign(header_payload: str, secret: str) -> str:
-    sig = hmac.new(
-        secret.encode(), header_payload.encode(), hashlib.sha256
-    ).digest()
+    sig = hmac.new(secret.encode(), header_payload.encode(), hashlib.sha256).digest()
     return _b64url_encode(sig)
 
 
@@ -86,7 +86,7 @@ def create_access_token(
     return f"{header_payload}.{signature}"
 
 
-def verify_token(token: str) -> Optional[TokenPayload]:
+def verify_token(token: str) -> TokenPayload | None:
     """验证 JWT Token, 返回 payload 或 None."""
     try:
         parts = token.split(".")
@@ -119,14 +119,9 @@ def verify_token(token: str) -> Optional[TokenPayload]:
 # FastAPI 依赖注入
 # ---------------------------------------------------------------------------
 
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-
-_bearer_scheme = HTTPBearer(auto_error=False)
-
 
 async def get_current_user(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(_bearer_scheme),
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
 ) -> TokenPayload:
     """从 Authorization header 提取并验证用户."""
     if not credentials:
@@ -182,9 +177,7 @@ class UserStore:
         self._by_username: dict[str, str] = {}
 
     def _hash_password(self, password: str) -> str:
-        return hashlib.sha256(
-            (password + settings.SECRET_KEY).encode()
-        ).hexdigest()
+        return hashlib.sha256((password + settings.SECRET_KEY).encode()).hexdigest()
 
     def create_user(
         self,
@@ -213,7 +206,7 @@ class UserStore:
         self._by_username[username] = user_id
         return user
 
-    def authenticate(self, username: str, password: str) -> Optional[User]:
+    def authenticate(self, username: str, password: str) -> User | None:
         """认证用户."""
         uid = self._by_username.get(username)
         if not uid:
@@ -223,7 +216,7 @@ class UserStore:
             return None
         return user
 
-    def get_user(self, user_id: str) -> Optional[User]:
+    def get_user(self, user_id: str) -> User | None:
         return self._users.get(user_id)
 
 

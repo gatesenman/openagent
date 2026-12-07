@@ -4,7 +4,6 @@ from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel
 
 from app.core.auth import (
-    Role,
     create_access_token,
     user_store,
 )

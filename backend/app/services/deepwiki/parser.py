@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 # tree-sitter 可选依赖
 try:
     import tree_sitter
+
     _TS_AVAILABLE = True
 except ImportError:
     _TS_AVAILABLE = False
@@ -46,6 +47,7 @@ LANGUAGE_MAP: dict[str, str] = {
 @dataclass
 class TreeNode:
     """AST 节点."""
+
     type: str
     text: str
     start_line: int
@@ -103,7 +105,7 @@ class CodeParser:
 
         return TreeNode(
             type=node.type,
-            text=source[node.start_byte:node.end_byte],
+            text=source[node.start_byte : node.end_byte],
             start_line=node.start_point[0] + 1,
             end_line=node.end_point[0] + 1,
             start_col=node.start_point[1],
@@ -152,13 +154,15 @@ class CodeParser:
                 if match:
                     # 找到块的结束行
                     end = self._find_block_end_python(lines, i - 1)
-                    text = "\n".join(lines[i - 1:end])
-                    nodes.append(TreeNode(
-                        type=node_type,
-                        text=text,
-                        start_line=i,
-                        end_line=end,
-                    ))
+                    text = "\n".join(lines[i - 1 : end])
+                    nodes.append(
+                        TreeNode(
+                            type=node_type,
+                            text=text,
+                            start_line=i,
+                            end_line=end,
+                        )
+                    )
                     break
 
         return nodes
@@ -182,13 +186,15 @@ class CodeParser:
                 match = re.search(pattern, line)
                 if match:
                     end = self._find_block_end_braces(lines, i - 1)
-                    text = "\n".join(lines[i - 1:end])
-                    nodes.append(TreeNode(
-                        type=node_type,
-                        text=text,
-                        start_line=i,
-                        end_line=end,
-                    ))
+                    text = "\n".join(lines[i - 1 : end])
+                    nodes.append(
+                        TreeNode(
+                            type=node_type,
+                            text=text,
+                            start_line=i,
+                            end_line=end,
+                        )
+                    )
                     break
 
         return nodes
@@ -201,10 +207,14 @@ class CodeParser:
         for i, line in enumerate(lines, 1):
             if re.search(r"(?:public|private|protected)?\s*(?:static\s+)?class\s+\w+", line):
                 end = self._find_block_end_braces(lines, i - 1)
-                nodes.append(TreeNode(type="class_declaration", text="\n".join(lines[i-1:end]), start_line=i, end_line=end))
+                nodes.append(
+                    TreeNode(type="class_declaration", text="\n".join(lines[i - 1 : end]), start_line=i, end_line=end)
+                )
             elif re.search(r"(?:public|private|protected)?\s*(?:static\s+)?\w+\s+\w+\s*\(", line):
                 end = self._find_block_end_braces(lines, i - 1)
-                nodes.append(TreeNode(type="method_declaration", text="\n".join(lines[i-1:end]), start_line=i, end_line=end))
+                nodes.append(
+                    TreeNode(type="method_declaration", text="\n".join(lines[i - 1 : end]), start_line=i, end_line=end)
+                )
 
         return nodes
 
@@ -216,10 +226,16 @@ class CodeParser:
         for i, line in enumerate(lines, 1):
             if re.match(r"func\s+", line):
                 end = self._find_block_end_braces(lines, i - 1)
-                nodes.append(TreeNode(type="function_declaration", text="\n".join(lines[i-1:end]), start_line=i, end_line=end))
+                nodes.append(
+                    TreeNode(
+                        type="function_declaration", text="\n".join(lines[i - 1 : end]), start_line=i, end_line=end
+                    )
+                )
             elif re.match(r"type\s+\w+\s+struct", line):
                 end = self._find_block_end_braces(lines, i - 1)
-                nodes.append(TreeNode(type="type_declaration", text="\n".join(lines[i-1:end]), start_line=i, end_line=end))
+                nodes.append(
+                    TreeNode(type="type_declaration", text="\n".join(lines[i - 1 : end]), start_line=i, end_line=end)
+                )
 
         return nodes
 
@@ -231,10 +247,14 @@ class CodeParser:
         for i, line in enumerate(lines, 1):
             if re.match(r"\s*(class|struct|enum|interface)\s+\w+", line):
                 end = self._find_block_end_braces(lines, i - 1)
-                nodes.append(TreeNode(type="type_definition", text="\n".join(lines[i-1:end]), start_line=i, end_line=end))
+                nodes.append(
+                    TreeNode(type="type_definition", text="\n".join(lines[i - 1 : end]), start_line=i, end_line=end)
+                )
             elif re.search(r"\w+\s+\w+\s*\(", line) and "{" in line:
                 end = self._find_block_end_braces(lines, i - 1)
-                nodes.append(TreeNode(type="function_definition", text="\n".join(lines[i-1:end]), start_line=i, end_line=end))
+                nodes.append(
+                    TreeNode(type="function_definition", text="\n".join(lines[i - 1 : end]), start_line=i, end_line=end)
+                )
 
         return nodes
 

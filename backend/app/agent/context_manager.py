@@ -8,7 +8,7 @@
 """
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +16,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class ContextBudget:
     """上下文预算配置."""
+
     max_tokens: int = 128000
     system_prompt_tokens: int = 2000
     tool_definitions_tokens: int = 3000
@@ -32,6 +33,7 @@ class ContextBudget:
 @dataclass
 class ContextEntry:
     """上下文条目."""
+
     role: str  # system / user / assistant / tool
     content: str
     token_count: int = 0
@@ -54,14 +56,19 @@ class ContextManager:
         self._compression_count = 0
 
     def add_entry(
-        self, role: str, content: str,
-        priority: int = 5, source: str = "conversation",
+        self,
+        role: str,
+        content: str,
+        priority: int = 5,
+        source: str = "conversation",
     ) -> ContextEntry:
         """添加上下文条目."""
         token_count = self._estimate_tokens(content)
         entry = ContextEntry(
-            role=role, content=content,
-            token_count=token_count, priority=priority,
+            role=role,
+            content=content,
+            token_count=token_count,
+            priority=priority,
             source=source,
         )
         self._entries.append(entry)
@@ -75,10 +82,7 @@ class ContextManager:
 
     def get_messages(self) -> list[dict]:
         """获取当前上下文消息列表（适配 LLM API 格式）."""
-        return [
-            {"role": e.role, "content": e.content}
-            for e in self._entries
-        ]
+        return [{"role": e.role, "content": e.content} for e in self._entries]
 
     def _estimate_tokens(self, text: str) -> int:
         """粗略估算 token 数（1 token ≈ 4 字符 英文 / 2 字符中文）."""
@@ -89,10 +93,7 @@ class ContextManager:
     def _compress(self):
         """压缩低优先级条目以释放 token 预算."""
         # 按优先级排序，压缩最低优先级的条目
-        sortable = [
-            (i, e) for i, e in enumerate(self._entries)
-            if not e.is_compressed and e.role != "system"
-        ]
+        sortable = [(i, e) for i, e in enumerate(self._entries) if not e.is_compressed and e.role != "system"]
         sortable.sort(key=lambda x: x[1].priority)
 
         for idx, entry in sortable:
@@ -111,12 +112,13 @@ class ContextManager:
                 is_compressed=True,
                 source=entry.source,
             )
-            self._total_tokens -= (original_tokens - new_tokens)
+            self._total_tokens -= original_tokens - new_tokens
             self._compression_count += 1
 
         logger.info(
             "上下文压缩完成: tokens=%d/%d, 压缩次数=%d",
-            self._total_tokens, self.budget.available_tokens,
+            self._total_tokens,
+            self.budget.available_tokens,
             self._compression_count,
         )
 

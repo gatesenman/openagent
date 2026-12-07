@@ -3,16 +3,13 @@
 完整的会话生命周期管理 + SSE 实时事件流。
 """
 
-import json
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session as DBSession
 
 from app.core.database import get_db
 from app.schemas.session import (
-    EventResponse,
     MessageCreate,
-    MessageResponse,
     SessionCreate,
     SessionList,
     SessionResponse,
@@ -78,9 +75,7 @@ async def update_session(
     db: DBSession = Depends(get_db),
 ):
     """更新会话."""
-    session = session_service.update_session(
-        db, session_id, **data.model_dump(exclude_none=True)
-    )
+    session = session_service.update_session(db, session_id, **data.model_dump(exclude_none=True))
     if not session:
         raise HTTPException(status_code=404, detail="会话不存在")
     return SessionResponse.model_validate(session)
@@ -203,6 +198,7 @@ async def get_messages(
 
 
 # --- 会话生命周期 ---
+
 
 @router.post("/{session_id}/pause")
 async def pause_session(

@@ -6,8 +6,8 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.services.git_service import git_service
 from app.sandbox.manager import sandbox_manager
+from app.services.git_service import git_service
 
 router = APIRouter()
 
@@ -59,9 +59,7 @@ def _get_sandbox(session_id: str):
 async def git_clone(req: CloneRequest):
     """在沙箱中克隆仓库."""
     sb = _get_sandbox(req.session_id)
-    return await git_service.clone(
-        sb, req.repo_url, req.target_dir, req.branch, req.depth
-    )
+    return await git_service.clone(sb, req.repo_url, req.target_dir, req.branch, req.depth)
 
 
 @router.get("/status/{session_id}")
@@ -138,6 +136,4 @@ async def git_branch(req: BranchRequest):
 async def git_pr(req: PRRequest):
     """创建 Pull Request."""
     sb = _get_sandbox(req.session_id)
-    return await git_service.create_pr(
-        sb, req.title, req.body, req.base, repo_dir=req.repo_dir
-    )
+    return await git_service.create_pr(sb, req.title, req.body, req.base, repo_dir=req.repo_dir)

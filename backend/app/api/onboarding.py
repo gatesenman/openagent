@@ -3,8 +3,6 @@
 交互式新手教程、示例项目、Prompt 模板库、环境预设。
 """
 
-from typing import Optional
-
 from fastapi import APIRouter, Query
 
 from app.services.onboarding_service import onboarding_service
@@ -43,7 +41,7 @@ async def get_sample_projects():
 
 
 @router.get("/templates")
-async def get_prompt_templates(category: Optional[str] = Query(None)):
+async def get_prompt_templates(category: str | None = Query(None)):
     """获取 Prompt 模板库."""
     return {"templates": onboarding_service.get_prompt_templates(category)}
 

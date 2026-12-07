@@ -17,14 +17,13 @@ import hashlib
 import re
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Optional
-
 
 # ---------------------------------------------------------------------------
 # Enums
 # ---------------------------------------------------------------------------
+
 
 class Severity(str, Enum):
     CRITICAL = "critical"
@@ -71,6 +70,7 @@ class PolicyAction(str, Enum):
 # ---------------------------------------------------------------------------
 # Data classes
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class Vulnerability:
@@ -488,7 +488,11 @@ IAC_RULES = [
 
 COMPLIANCE_CONTROLS = {
     ComplianceFramework.SOC2: [
-        {"id": "CC6.1", "name": "Logical Access Controls", "checks": ["auth_required", "rbac_enabled", "mfa_configured"]},
+        {
+            "id": "CC6.1",
+            "name": "Logical Access Controls",
+            "checks": ["auth_required", "rbac_enabled", "mfa_configured"],
+        },
         {"id": "CC6.6", "name": "System Boundary Protection", "checks": ["network_segmentation", "firewall_rules"]},
         {"id": "CC6.7", "name": "Data Transmission Encryption", "checks": ["tls_enabled", "cert_valid"]},
         {"id": "CC6.8", "name": "Malware Prevention", "checks": ["dependency_scan", "container_scan"]},
@@ -499,13 +503,21 @@ COMPLIANCE_CONTROLS = {
     ComplianceFramework.ISO27001: [
         {"id": "A.8.24", "name": "Use of Cryptography", "checks": ["strong_crypto", "key_management"]},
         {"id": "A.8.25", "name": "Secure Development Lifecycle", "checks": ["sast_enabled", "code_review_required"]},
-        {"id": "A.8.26", "name": "Application Security Requirements", "checks": ["input_validation", "output_encoding"]},
+        {
+            "id": "A.8.26",
+            "name": "Application Security Requirements",
+            "checks": ["input_validation", "output_encoding"],
+        },
         {"id": "A.8.28", "name": "Secure Coding Practices", "checks": ["owasp_compliance", "secret_scanning"]},
         {"id": "A.8.9", "name": "Configuration Management", "checks": ["iac_scanning", "baseline_config"]},
     ],
     ComplianceFramework.GDPR: [
         {"id": "Art.25", "name": "Data Protection by Design", "checks": ["data_minimization", "encryption_at_rest"]},
-        {"id": "Art.32", "name": "Security of Processing", "checks": ["access_control", "encryption_in_transit", "audit_logging"]},
+        {
+            "id": "Art.32",
+            "name": "Security of Processing",
+            "checks": ["access_control", "encryption_in_transit", "audit_logging"],
+        },
         {"id": "Art.33", "name": "Breach Notification", "checks": ["incident_response_plan", "alerting_configured"]},
     ],
     ComplianceFramework.HIPAA: [
@@ -570,6 +582,7 @@ DEFAULT_POLICIES = [
 # CodexSecurityEngine
 # ---------------------------------------------------------------------------
 
+
 class CodexSecurityEngine:
     """Enterprise-grade code security analysis engine.
 
@@ -590,8 +603,7 @@ class CodexSecurityEngine:
 
     # ----- SAST -----
 
-    def run_sast(self, source_code: str, filename: str = "",
-                 language: str = "python") -> list[Vulnerability]:
+    def run_sast(self, source_code: str, filename: str = "", language: str = "python") -> list[Vulnerability]:
         """Run Static Application Security Testing on source code."""
         findings: list[Vulnerability] = []
         for rule in SAST_RULES:
@@ -599,23 +611,26 @@ class CodexSecurityEngine:
                 continue
             matches = list(re.finditer(rule["pattern"], source_code, re.IGNORECASE | re.MULTILINE))
             for match in matches:
-                line_num = source_code[:match.start()].count("\n") + 1
-                findings.append(Vulnerability(
-                    id=f"{rule['id']}-{uuid.uuid4().hex[:8]}",
-                    title=rule["title"],
-                    severity=rule["severity"],
-                    scan_type=ScanType.SAST,
-                    description=rule["description"],
-                    file_path=filename,
-                    line_number=line_num,
-                    cwe_id=rule.get("cwe", ""),
-                    remediation=rule.get("remediation", ""),
-                    remediation_priority=(
-                        RemediationPriority.IMMEDIATE if rule["severity"] == Severity.CRITICAL
-                        else RemediationPriority.SHORT_TERM
-                    ),
-                    first_seen=datetime.now(timezone.utc).isoformat(),
-                ))
+                line_num = source_code[: match.start()].count("\n") + 1
+                findings.append(
+                    Vulnerability(
+                        id=f"{rule['id']}-{uuid.uuid4().hex[:8]}",
+                        title=rule["title"],
+                        severity=rule["severity"],
+                        scan_type=ScanType.SAST,
+                        description=rule["description"],
+                        file_path=filename,
+                        line_number=line_num,
+                        cwe_id=rule.get("cwe", ""),
+                        remediation=rule.get("remediation", ""),
+                        remediation_priority=(
+                            RemediationPriority.IMMEDIATE
+                            if rule["severity"] == Severity.CRITICAL
+                            else RemediationPriority.SHORT_TERM
+                        ),
+                        first_seen=datetime.now(UTC).isoformat(),
+                    )
+                )
         return findings
 
     # ----- Secret Detection -----
@@ -626,24 +641,29 @@ class CodexSecurityEngine:
         for pattern_def in SECRET_PATTERNS:
             matches = list(re.finditer(pattern_def["pattern"], content))
             for match in matches:
-                line_num = content[:match.start()].count("\n") + 1
+                line_num = content[: match.start()].count("\n") + 1
                 matched_text = match.group(0)
-                redacted = matched_text[:4] + "*" * (len(matched_text) - 8) + matched_text[-4:] \
-                    if len(matched_text) > 8 else "***REDACTED***"
+                redacted = (
+                    matched_text[:4] + "*" * (len(matched_text) - 8) + matched_text[-4:]
+                    if len(matched_text) > 8
+                    else "***REDACTED***"
+                )
 
                 entropy = self._calculate_entropy(matched_text)
 
-                findings.append(SecretFinding(
-                    secret_type=pattern_def["name"],
-                    file_path=filename,
-                    line_number=line_num,
-                    severity=pattern_def["severity"],
-                    description=f"Detected {pattern_def['name']} in source code",
-                    pattern_name=pattern_def["name"],
-                    redacted_value=redacted,
-                    verified=False,
-                    entropy=round(entropy, 2),
-                ))
+                findings.append(
+                    SecretFinding(
+                        secret_type=pattern_def["name"],
+                        file_path=filename,
+                        line_number=line_num,
+                        severity=pattern_def["severity"],
+                        description=f"Detected {pattern_def['name']} in source code",
+                        pattern_name=pattern_def["name"],
+                        redacted_value=redacted,
+                        verified=False,
+                        entropy=round(entropy, 2),
+                    )
+                )
         return findings
 
     # ----- SCA / Dependency Scanning -----
@@ -669,23 +689,24 @@ class CodexSecurityEngine:
                 if vuln["package"] == pkg_name and self._version_in_range(
                     pkg_version, vuln.get("vulnerable_range", "")
                 ):
-                    findings.append(DependencyVulnerability(
-                        package_name=pkg_name,
-                        installed_version=pkg_version,
-                        vulnerable_versions=vuln.get("vulnerable_range", ""),
-                        fixed_version=vuln.get("fixed_version", ""),
-                        severity=Severity(vuln.get("severity", "medium")),
-                        cve_id=vuln.get("cve_id", ""),
-                        cvss_score=vuln.get("cvss_score", 0.0),
-                        description=vuln.get("description", ""),
-                        ecosystem=ecosystem,
-                    ))
+                    findings.append(
+                        DependencyVulnerability(
+                            package_name=pkg_name,
+                            installed_version=pkg_version,
+                            vulnerable_versions=vuln.get("vulnerable_range", ""),
+                            fixed_version=vuln.get("fixed_version", ""),
+                            severity=Severity(vuln.get("severity", "medium")),
+                            cve_id=vuln.get("cve_id", ""),
+                            cvss_score=vuln.get("cvss_score", 0.0),
+                            description=vuln.get("description", ""),
+                            ecosystem=ecosystem,
+                        )
+                    )
         return findings
 
     # ----- License Compliance -----
 
-    def check_licenses(self, packages: list[dict],
-                       allowed_categories: Optional[list[str]] = None) -> list[LicenseInfo]:
+    def check_licenses(self, packages: list[dict], allowed_categories: list[str] | None = None) -> list[LicenseInfo]:
         """Check license compliance for packages.
 
         Args:
@@ -698,25 +719,31 @@ class CodexSecurityEngine:
         results: list[LicenseInfo] = []
         for pkg in packages:
             license_id = pkg.get("license", "UNLICENSED")
-            license_data = LICENSE_DATABASE.get(license_id, {
-                "name": license_id, "category": "unknown", "risk": "high",
-            })
+            license_data = LICENSE_DATABASE.get(
+                license_id,
+                {
+                    "name": license_id,
+                    "category": "unknown",
+                    "risk": "high",
+                },
+            )
             compliant = license_data["category"] in allowed_categories
-            results.append(LicenseInfo(
-                package_name=pkg.get("name", ""),
-                version=pkg.get("version", ""),
-                license_id=license_id,
-                license_name=license_data["name"],
-                category=license_data["category"],
-                compliant=compliant,
-                risk_level=license_data["risk"],
-            ))
+            results.append(
+                LicenseInfo(
+                    package_name=pkg.get("name", ""),
+                    version=pkg.get("version", ""),
+                    license_id=license_id,
+                    license_name=license_data["name"],
+                    category=license_data["category"],
+                    compliant=compliant,
+                    risk_level=license_data["risk"],
+                )
+            )
         return results
 
     # ----- SBOM Generation -----
 
-    def generate_sbom(self, packages: list[dict],
-                      project_name: str = "openagent") -> dict:
+    def generate_sbom(self, packages: list[dict], project_name: str = "openagent") -> dict:
         """Generate Software Bill of Materials (CycloneDX format).
 
         Args:
@@ -734,13 +761,18 @@ class CodexSecurityEngine:
             purl = f"pkg:{ecosystem}/{name}@{version}"
             sha = hashlib.sha256(f"{name}@{version}".encode()).hexdigest()
 
-            components.append(SBOMComponent(
-                name=name, version=version, ecosystem=ecosystem,
-                license_id=pkg.get("license", "UNKNOWN"),
-                purl=purl, sha256=sha,
-                supplier=pkg.get("supplier", ""),
-                direct=pkg.get("direct", True),
-            ))
+            components.append(
+                SBOMComponent(
+                    name=name,
+                    version=version,
+                    ecosystem=ecosystem,
+                    license_id=pkg.get("license", "UNKNOWN"),
+                    purl=purl,
+                    sha256=sha,
+                    supplier=pkg.get("supplier", ""),
+                    direct=pkg.get("direct", True),
+                )
+            )
 
         return {
             "bomFormat": "CycloneDX",
@@ -748,18 +780,21 @@ class CodexSecurityEngine:
             "serialNumber": f"urn:uuid:{uuid.uuid4()}",
             "version": 1,
             "metadata": {
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
                 "tools": [{"vendor": "OpenAgent", "name": "Codex Security", "version": "1.0.0"}],
                 "component": {"name": project_name, "type": "application"},
             },
-            "components": [{
-                "type": "library",
-                "name": c.name,
-                "version": c.version,
-                "purl": c.purl,
-                "hashes": [{"alg": "SHA-256", "content": c.sha256}],
-                "licenses": [{"license": {"id": c.license_id}}],
-            } for c in components],
+            "components": [
+                {
+                    "type": "library",
+                    "name": c.name,
+                    "version": c.version,
+                    "purl": c.purl,
+                    "hashes": [{"alg": "SHA-256", "content": c.sha256}],
+                    "licenses": [{"license": {"id": c.license_id}}],
+                }
+                for c in components
+            ],
             "totalComponents": len(components),
         }
 
@@ -770,22 +805,25 @@ class CodexSecurityEngine:
         findings: list[Vulnerability] = []
         for rule in IAC_RULES:
             if re.search(rule["pattern"], content, re.IGNORECASE | re.MULTILINE):
-                findings.append(Vulnerability(
-                    id=f"{rule['id']}-{uuid.uuid4().hex[:8]}",
-                    title=rule["title"],
-                    severity=rule["severity"],
-                    scan_type=ScanType.IAC,
-                    description=rule.get("description", rule["title"]),
-                    file_path=filename,
-                    remediation=rule.get("remediation", ""),
-                    first_seen=datetime.now(timezone.utc).isoformat(),
-                ))
+                findings.append(
+                    Vulnerability(
+                        id=f"{rule['id']}-{uuid.uuid4().hex[:8]}",
+                        title=rule["title"],
+                        severity=rule["severity"],
+                        scan_type=ScanType.IAC,
+                        description=rule.get("description", rule["title"]),
+                        file_path=filename,
+                        remediation=rule.get("remediation", ""),
+                        first_seen=datetime.now(UTC).isoformat(),
+                    )
+                )
         return findings
 
     # ----- Compliance -----
 
-    def run_compliance_check(self, framework: ComplianceFramework,
-                             enabled_features: Optional[dict] = None) -> list[ComplianceCheck]:
+    def run_compliance_check(
+        self, framework: ComplianceFramework, enabled_features: dict | None = None
+    ) -> list[ComplianceCheck]:
         """Run compliance check against a framework.
 
         Args:
@@ -804,21 +842,26 @@ class CodexSecurityEngine:
             status = "passed" if checks_passed == total else "failed"
             missing = [c for c in control["checks"] if not enabled_features.get(c, False)]
 
-            results.append(ComplianceCheck(
-                framework=framework,
-                control_id=control["id"],
-                control_name=control["name"],
-                status=status,
-                evidence=f"{checks_passed}/{total} checks passed",
-                remediation=f"Enable: {', '.join(missing)}" if missing else "",
-            ))
+            results.append(
+                ComplianceCheck(
+                    framework=framework,
+                    control_id=control["id"],
+                    control_name=control["name"],
+                    status=status,
+                    evidence=f"{checks_passed}/{total} checks passed",
+                    remediation=f"Enable: {', '.join(missing)}" if missing else "",
+                )
+            )
         return results
 
     # ----- Policy Engine -----
 
-    def evaluate_policies(self, findings: list[Vulnerability],
-                          secret_findings: Optional[list[SecretFinding]] = None,
-                          license_results: Optional[list[LicenseInfo]] = None) -> list[dict]:
+    def evaluate_policies(
+        self,
+        findings: list[Vulnerability],
+        secret_findings: list[SecretFinding] | None = None,
+        license_results: list[LicenseInfo] | None = None,
+    ) -> list[dict]:
         """Evaluate security policies against scan findings."""
         violations = []
         for policy in self.policies:
@@ -840,10 +883,10 @@ class CodexSecurityEngine:
 
             elif policy.id == "POL-003":
                 if license_results:
-                    blocked = [l for l in license_results if not l.compliant]
+                    blocked = [lic for lic in license_results if not lic.compliant]
                     if blocked:
                         violated = True
-                        names = [f"{l.package_name}({l.license_id})" for l in blocked[:5]]
+                        names = [f"{lic.package_name}({lic.license_id})" for lic in blocked[:5]]
                         details = f"Non-compliant licenses: {', '.join(names)}"
 
             elif policy.id == "POL-006":
@@ -854,20 +897,25 @@ class CodexSecurityEngine:
                     details = f"{len(high_cvss)} findings with CVSS >= {min_cvss}"
 
             if violated:
-                violations.append({
-                    "policy_id": policy.id,
-                    "policy_name": policy.name,
-                    "action": policy.action.value,
-                    "details": details,
-                    "blocked": policy.action == PolicyAction.BLOCK,
-                })
+                violations.append(
+                    {
+                        "policy_id": policy.id,
+                        "policy_name": policy.name,
+                        "action": policy.action.value,
+                        "details": details,
+                        "blocked": policy.action == PolicyAction.BLOCK,
+                    }
+                )
         return violations
 
     # ----- Dashboard -----
 
-    def generate_dashboard(self, vulnerabilities: list[Vulnerability],
-                           secret_findings: Optional[list[SecretFinding]] = None,
-                           scan_types: Optional[list[str]] = None) -> SecurityDashboard:
+    def generate_dashboard(
+        self,
+        vulnerabilities: list[Vulnerability],
+        secret_findings: list[SecretFinding] | None = None,
+        scan_types: list[str] | None = None,
+    ) -> SecurityDashboard:
         """Generate security dashboard summary."""
         severity_counts = {s: 0 for s in Severity}
         for v in vulnerabilities:
@@ -876,25 +924,29 @@ class CodexSecurityEngine:
         total = len(vulnerabilities) + (len(secret_findings) if secret_findings else 0)
 
         # Risk score calculation (100 = perfect, 0 = critical)
-        weights = {Severity.CRITICAL: 25, Severity.HIGH: 15, Severity.MEDIUM: 5,
-                   Severity.LOW: 2, Severity.INFO: 0}
+        weights = {Severity.CRITICAL: 25, Severity.HIGH: 15, Severity.MEDIUM: 5, Severity.LOW: 2, Severity.INFO: 0}
         penalty = sum(weights.get(v.severity, 0) for v in vulnerabilities)
         if secret_findings:
             penalty += sum(15 if s.severity == Severity.CRITICAL else 8 for s in secret_findings)
         risk_score = max(0, round(100 - penalty, 1))
 
         grade = (
-            "A+" if risk_score >= 98 else
-            "A" if risk_score >= 90 else
-            "B" if risk_score >= 80 else
-            "C" if risk_score >= 70 else
-            "D" if risk_score >= 60 else
-            "F"
+            "A+"
+            if risk_score >= 98
+            else "A"
+            if risk_score >= 90
+            else "B"
+            if risk_score >= 80
+            else "C"
+            if risk_score >= 70
+            else "D"
+            if risk_score >= 60
+            else "F"
         )
 
         dashboard = SecurityDashboard(
             scan_id=uuid.uuid4().hex[:12],
-            timestamp=datetime.now(timezone.utc).isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
             total_vulnerabilities=total,
             critical_count=severity_counts[Severity.CRITICAL],
             high_count=severity_counts[Severity.HIGH],
@@ -910,22 +962,29 @@ class CodexSecurityEngine:
 
     def get_scan_history(self) -> list[dict]:
         """Return scan history for trend analysis."""
-        return [{
-            "scan_id": d.scan_id,
-            "timestamp": d.timestamp,
-            "risk_score": d.risk_score,
-            "grade": d.grade,
-            "total_vulnerabilities": d.total_vulnerabilities,
-        } for d in self._scan_history[-50:]]
+        return [
+            {
+                "scan_id": d.scan_id,
+                "timestamp": d.timestamp,
+                "risk_score": d.risk_score,
+                "grade": d.grade,
+                "total_vulnerabilities": d.total_vulnerabilities,
+            }
+            for d in self._scan_history[-50:]
+        ]
 
     # ----- Full Scan -----
 
-    def run_full_scan(self, source_code: str, filename: str = "",
-                      language: str = "python",
-                      dependencies: Optional[list[dict]] = None,
-                      packages_with_licenses: Optional[list[dict]] = None,
-                      iac_content: Optional[str] = None,
-                      iac_filename: Optional[str] = None) -> dict:
+    def run_full_scan(
+        self,
+        source_code: str,
+        filename: str = "",
+        language: str = "python",
+        dependencies: list[dict] | None = None,
+        packages_with_licenses: list[dict] | None = None,
+        iac_content: str | None = None,
+        iac_filename: str | None = None,
+    ) -> dict:
         """Run comprehensive security scan combining all engines.
 
         Returns a complete security report with findings, policy evaluation,
@@ -987,33 +1046,65 @@ class CodexSecurityEngine:
                 "scan_types": scan_types,
                 "policy_violations": len(policy_violations),
             },
-            "sast_findings": [{
-                "id": f.id, "title": f.title, "severity": f.severity.value,
-                "cwe_id": f.cwe_id, "file_path": f.file_path,
-                "line_number": f.line_number, "description": f.description,
-                "remediation": f.remediation,
-                "priority": f.remediation_priority.value,
-            } for f in sast_findings],
-            "secret_findings": [{
-                "type": s.secret_type, "file_path": s.file_path,
-                "line_number": s.line_number, "severity": s.severity.value,
-                "redacted_value": s.redacted_value, "entropy": s.entropy,
-            } for s in secret_findings],
-            "dependency_vulnerabilities": [{
-                "package": d.package_name, "installed": d.installed_version,
-                "fixed": d.fixed_version, "severity": d.severity.value,
-                "cve_id": d.cve_id, "cvss_score": d.cvss_score,
-                "description": d.description,
-            } for d in dep_findings],
-            "license_issues": [{
-                "package": l.package_name, "version": l.version,
-                "license": l.license_id, "category": l.category,
-                "compliant": l.compliant, "risk": l.risk_level,
-            } for l in license_results if not l.compliant],
-            "iac_findings": [{
-                "id": f.id, "title": f.title, "severity": f.severity.value,
-                "file_path": f.file_path, "remediation": f.remediation,
-            } for f in iac_findings],
+            "sast_findings": [
+                {
+                    "id": f.id,
+                    "title": f.title,
+                    "severity": f.severity.value,
+                    "cwe_id": f.cwe_id,
+                    "file_path": f.file_path,
+                    "line_number": f.line_number,
+                    "description": f.description,
+                    "remediation": f.remediation,
+                    "priority": f.remediation_priority.value,
+                }
+                for f in sast_findings
+            ],
+            "secret_findings": [
+                {
+                    "type": s.secret_type,
+                    "file_path": s.file_path,
+                    "line_number": s.line_number,
+                    "severity": s.severity.value,
+                    "redacted_value": s.redacted_value,
+                    "entropy": s.entropy,
+                }
+                for s in secret_findings
+            ],
+            "dependency_vulnerabilities": [
+                {
+                    "package": d.package_name,
+                    "installed": d.installed_version,
+                    "fixed": d.fixed_version,
+                    "severity": d.severity.value,
+                    "cve_id": d.cve_id,
+                    "cvss_score": d.cvss_score,
+                    "description": d.description,
+                }
+                for d in dep_findings
+            ],
+            "license_issues": [
+                {
+                    "package": lic.package_name,
+                    "version": lic.version,
+                    "license": lic.license_id,
+                    "category": lic.category,
+                    "compliant": lic.compliant,
+                    "risk": lic.risk_level,
+                }
+                for lic in license_results
+                if not lic.compliant
+            ],
+            "iac_findings": [
+                {
+                    "id": f.id,
+                    "title": f.title,
+                    "severity": f.severity.value,
+                    "file_path": f.file_path,
+                    "remediation": f.remediation,
+                }
+                for f in iac_findings
+            ],
             "policy_violations": policy_violations,
         }
 
@@ -1025,6 +1116,7 @@ class CodexSecurityEngine:
         if not text:
             return 0.0
         import math
+
         freq: dict[str, int] = {}
         for c in text:
             freq[c] = freq.get(c, 0) + 1
@@ -1048,33 +1140,48 @@ class CodexSecurityEngine:
         """
         return [
             {
-                "package": "lodash", "vulnerable_range": "<4.17.21",
-                "fixed_version": "4.17.21", "severity": "critical",
-                "cve_id": "CVE-2021-23337", "cvss_score": 7.2,
+                "package": "lodash",
+                "vulnerable_range": "<4.17.21",
+                "fixed_version": "4.17.21",
+                "severity": "critical",
+                "cve_id": "CVE-2021-23337",
+                "cvss_score": 7.2,
                 "description": "Command Injection in lodash",
             },
             {
-                "package": "requests", "vulnerable_range": "<2.31.0",
-                "fixed_version": "2.31.0", "severity": "medium",
-                "cve_id": "CVE-2023-32681", "cvss_score": 6.1,
+                "package": "requests",
+                "vulnerable_range": "<2.31.0",
+                "fixed_version": "2.31.0",
+                "severity": "medium",
+                "cve_id": "CVE-2023-32681",
+                "cvss_score": 6.1,
                 "description": "Unintended leak of Proxy-Authorization header in requests",
             },
             {
-                "package": "pillow", "vulnerable_range": "<10.0.1",
-                "fixed_version": "10.0.1", "severity": "high",
-                "cve_id": "CVE-2023-44271", "cvss_score": 7.5,
+                "package": "pillow",
+                "vulnerable_range": "<10.0.1",
+                "fixed_version": "10.0.1",
+                "severity": "high",
+                "cve_id": "CVE-2023-44271",
+                "cvss_score": 7.5,
                 "description": "Denial of Service in Pillow via uncontrolled resource consumption",
             },
             {
-                "package": "django", "vulnerable_range": "<4.2.7",
-                "fixed_version": "4.2.7", "severity": "high",
-                "cve_id": "CVE-2023-46695", "cvss_score": 7.5,
+                "package": "django",
+                "vulnerable_range": "<4.2.7",
+                "fixed_version": "4.2.7",
+                "severity": "high",
+                "cve_id": "CVE-2023-46695",
+                "cvss_score": 7.5,
                 "description": "Potential denial of service in UsernameField",
             },
             {
-                "package": "express", "vulnerable_range": "<4.19.2",
-                "fixed_version": "4.19.2", "severity": "medium",
-                "cve_id": "CVE-2024-29041", "cvss_score": 6.1,
+                "package": "express",
+                "vulnerable_range": "<4.19.2",
+                "fixed_version": "4.19.2",
+                "severity": "medium",
+                "cve_id": "CVE-2024-29041",
+                "cvss_score": 6.1,
                 "description": "Open redirect vulnerability in Express.js",
             },
         ]

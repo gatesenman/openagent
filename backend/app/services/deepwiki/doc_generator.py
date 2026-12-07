@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class SymbolDoc:
     """符号文档（DeepWiki 5段式格式）."""
+
     symbol_name: str
     symbol_kind: str
     file_path: str
@@ -79,9 +80,7 @@ class DocGenerator:
         """为单个符号生成完整文档."""
         if llm_client:
             try:
-                return await self._generate_with_llm(
-                    symbol, context_code, llm_client, model
-                )
+                return await self._generate_with_llm(symbol, context_code, llm_client, model)
             except Exception as e:
                 logger.warning("LLM 文档生成失败，使用 mock: %s", e)
 
@@ -102,9 +101,7 @@ class DocGenerator:
 
         async def gen_one(sym: CodeSymbol) -> SymbolDoc:
             async with semaphore:
-                return await self.generate(
-                    sym, sym.signature, llm_client, model
-                )
+                return await self.generate(sym, sym.signature, llm_client, model)
 
         tasks = [gen_one(s) for s in symbols]
         results = await asyncio.gather(*tasks)
@@ -118,9 +115,7 @@ class DocGenerator:
         model: str,
     ) -> SymbolDoc:
         """使用 LLM 生成文档."""
-        docstring_section = (
-            f"文档字符串: {symbol.docstring}" if symbol.docstring else ""
-        )
+        docstring_section = f"文档字符串: {symbol.docstring}" if symbol.docstring else ""
 
         prompt = DOC_PROMPT.format(
             name=symbol.name,

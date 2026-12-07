@@ -96,9 +96,7 @@ class JsonRpcResponse:
         return cls(id=id, result=result)
 
     @classmethod
-    def failure(
-        cls, id: str | int | None, code: int, message: str, data: Any = None
-    ) -> "JsonRpcResponse":
+    def failure(cls, id: str | int | None, code: int, message: str, data: Any = None) -> "JsonRpcResponse":
         return cls(id=id, error=JsonRpcError(code=code, message=message, data=data))
 
 
@@ -128,9 +126,11 @@ class JsonRpcRouter:
 
     def method(self, name: str):
         """注册方法装饰器."""
+
         def decorator(func):
             self._handlers[name] = func
             return func
+
         return decorator
 
     def register(self, name: str, handler) -> None:

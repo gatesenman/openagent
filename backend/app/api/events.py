@@ -6,7 +6,7 @@ SSE + Worklog 查询, 参考 AG-UI 协议实现。
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 
-from app.core.event_hub import AgentEvent, EventType, event_hub
+from app.core.event_hub import event_hub
 
 router = APIRouter()
 

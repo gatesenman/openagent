@@ -4,10 +4,9 @@ Implements the screenshot -> multimodal LLM -> action -> screenshot
 cycle for UI testing, OAuth login, and web debugging within the sandbox.
 """
 
-import base64
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
@@ -83,9 +82,7 @@ class ComputerUseSession:
     actions_taken: list[ComputerAction] = field(default_factory=list)
     screenshots: list[str] = field(default_factory=list)  # paths only
     max_screenshots_kept: int = 2
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
     # Safety settings
     domain_whitelist: list[str] = field(
@@ -149,10 +146,7 @@ class ComputerUseEngine:
             raise ValueError(f"Computer use session {session_id} not found")
 
         # Placeholder screenshot (1x1 white pixel PNG)
-        placeholder = (
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4"
-            "2mP8z8BQDwADhQGAWjR9awAAAABJRU5ErkJggg=="
-        )
+        placeholder = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwADhQGAWjR9awAAAABJRU5ErkJggg=="
 
         # Manage screenshot history (keep only last N)
         screenshot_id = f"screenshot_{uuid.uuid4().hex[:8]}"
@@ -162,9 +156,7 @@ class ComputerUseEngine:
 
         return placeholder
 
-    async def analyze_screenshot(
-        self, session_id: str, screenshot_b64: str, task: str
-    ) -> VisionObservation:
+    async def analyze_screenshot(self, session_id: str, screenshot_b64: str, task: str) -> VisionObservation:
         """Analyze screenshot with multimodal LLM.
 
         In production: sends screenshot to GPT-4V/Claude Vision
@@ -177,9 +169,7 @@ class ComputerUseEngine:
             confidence=0.8,
         )
 
-    async def execute_action(
-        self, session_id: str, action: ComputerAction
-    ) -> dict[str, Any]:
+    async def execute_action(self, session_id: str, action: ComputerAction) -> dict[str, Any]:
         """Execute a computer use action in the sandbox.
 
         In production: pipes action to CDP/Playwright/VNC client.
@@ -221,9 +211,7 @@ class ComputerUseEngine:
             "description": action.description or f"Executed {action.action_type.value}",
         }
 
-    async def vision_loop_step(
-        self, session_id: str, task: str
-    ) -> dict[str, Any]:
+    async def vision_loop_step(self, session_id: str, task: str) -> dict[str, Any]:
         """Execute one step of the vision loop.
 
         1. Take screenshot
@@ -240,9 +228,7 @@ class ComputerUseEngine:
         # Step 3: Execute if action suggested
         result = {"observation": observation.description}
         if observation.suggested_action:
-            exec_result = await self.execute_action(
-                session_id, observation.suggested_action
-            )
+            exec_result = await self.execute_action(session_id, observation.suggested_action)
             result["action_result"] = exec_result
 
         return result
@@ -280,9 +266,7 @@ class ComputerUseEngine:
         except Exception:
             return False
 
-    def _detect_stuck(
-        self, session: ComputerUseSession, action: ComputerAction
-    ) -> bool:
+    def _detect_stuck(self, session: ComputerUseSession, action: ComputerAction) -> bool:
         """Detect if Agent is stuck repeating the same action."""
         recent = session.actions_taken[-session.stuck_detection_threshold :]
         if len(recent) < session.stuck_detection_threshold:
@@ -290,10 +274,7 @@ class ComputerUseEngine:
 
         # Check if all recent actions are identical
         return all(
-            a.action_type == action.action_type
-            and a.x == action.x
-            and a.y == action.y
-            and a.text == action.text
+            a.action_type == action.action_type and a.x == action.x and a.y == action.y and a.text == action.text
             for a in recent
         )
 
