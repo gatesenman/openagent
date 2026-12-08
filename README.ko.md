@@ -93,8 +93,3 @@ AI 기반의 전체 수명 주기 소프트웨어 개발 플랫폼: 에이전트
 ```bash
 curl -s https://api.github.com/repos/gatesenman/openagent/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tag_name'), d.get('html_url'))"
 ```
-
-## 版权说明
-
-Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
-
